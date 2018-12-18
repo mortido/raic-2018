@@ -12,12 +12,13 @@ set(BASE_SOURCE_FILES
         csimplesocket/PassiveSocket.cpp
         csimplesocket/SimpleSocket.cpp
         RemoteProcessClient.cpp)
-set(MY_SOURCE_FILES Vec3D.h)
+set(MY_SOURCE_FILES Units.cpp)
 
 set(SOURCE_FILES ${BASE_SOURCE_FILES} ${MY_SOURCE_FILES})
 
 add_executable(raic_2018 ${SOURCE_FILES})
 
-set(TEST_SOURCE_FILES tests/common.cpp)
+
+set(TEST_SOURCE_FILES ${MY_SOURCE_FILES} tests/all.cpp)
 
 add_executable(tests ${TEST_SOURCE_FILES})

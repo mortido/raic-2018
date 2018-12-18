@@ -20,3 +20,13 @@ Ball::Ball() {
 
 
 // -------------------- NITRO -------------------- //
+
+void NitroPack::tick() {
+    if (this->respawn_ticks > 0){
+        this->respawn_ticks --;
+    }
+}
+
+void NitroPack::take() {
+    this->respawn_ticks = NITRO_PACK_RESPAWN_TICKS;
+}

@@ -24,4 +24,6 @@ class Robot: public MovingUnit{
 
 class NitroPack: public Unit{
     int respawn_ticks{0};
+    void tick();
+    void take();
 };

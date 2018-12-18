@@ -12,7 +12,7 @@ set(BASE_SOURCE_FILES
         csimplesocket/PassiveSocket.cpp
         csimplesocket/SimpleSocket.cpp
         RemoteProcessClient.cpp)
-set(MY_SOURCE_FILES Units.cpp)
+set(MY_SOURCE_FILES Units.cpp Simulation.cpp)
 
 set(SOURCE_FILES ${BASE_SOURCE_FILES} ${MY_SOURCE_FILES})
 

@@ -125,9 +125,3 @@ inline double cos_between(const Vec3D &a, const Vec3D &b) {
 inline Vec3D clamp(Vec3D v, double value) {
     return v.clamp(value);
 }
-
-const Vec3D Vec3D::X_UNIT(1.0, 0.0, 0.0);
-const Vec3D Vec3D::Y_UNIT(0.0, 1.0, 0.0);
-const Vec3D Vec3D::Z_UNIT(0.0, 0.0, 1.0);
-const Vec3D Vec3D::ZERO(0.0, 0.0, 0.0);
-

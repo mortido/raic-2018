@@ -23,8 +23,12 @@ public:
 };
 
 class RobotUnit: public MovingUnit{
+public:
     double radius;
     double radius_change_speed{0};
+
+    bool touch;
+    Vec3D touch_normal;
 };
 
 class NitroPackUnit: public Unit{

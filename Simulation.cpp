@@ -2,18 +2,7 @@
 
 #include "Constants.h"
 
-void Simulation::tick() {
-    double dt = 1.0 / TICKS_PER_SECOND;
-    dt = dt / MICROTICKS_PER_TICK;
-    for(int i=0;i<MICROTICKS_PER_TICK;i++){
-
-
-    }
-
-//    nitro.tick();
-}
-
-void update(double dt){
+void update(double dt) {
 //    shuffle(robots)
 //    for robot in robots:
 //    if robot.touch:
@@ -74,3 +63,48 @@ void update(double dt){
 
 }
 
+double tick_dt = 1.0 / TICKS_PER_SECOND;
+double microtick_dt = tick_dt / MICROTICKS_PER_TICK;
+
+void Simulation::simulate_ball(BallUnit &ball, int ticks) {
+    for (int k = 0; k < ticks; k++) {
+        // TODO: add check for players.
+        auto dan = arena.dan_to_arena(ball.pos);
+        if (dan.first <= BALL_RADIUS + ball.velocity.length() * tick_dt) {
+            for (int i = 0; i < MICROTICKS_PER_TICK; i++) {
+                ball.move(microtick_dt);
+                collide_ball_with_arena(ball);
+            }
+        } else {
+            ball.move(tick_dt);
+        }
+    }
+}
+
+void Simulation::collide_ball_with_arena(BallUnit &ball) {
+    auto dan = arena.dan_to_arena(ball.pos);
+    if (dan.first < BALL_RADIUS) {
+        double penetration = BALL_RADIUS - dan.first;
+        double velocity = ball.velocity * dan.second;
+        ball.pos += penetration * dan.second;
+        if (velocity < 0) {
+            ball.velocity -= (1.0 + BALL_ARENA_E) * dan.second * velocity;
+        }
+    }
+}
+
+void Simulation::collide_robot_with_arena(RobotUnit &robot) {
+    auto dan = arena.dan_to_arena(robot.pos);
+    if (dan.first < robot.radius) {
+        double velocity = robot.velocity * dan.second - robot.radius_change_speed;
+
+        robot.pos += (robot.radius - dan.first) * dan.second;
+        if (velocity < 0) {
+            robot.velocity -= (1.0 + ROBOT_ARENA_E) * dan.second * velocity;
+        }
+        robot.touch = true;
+        robot.touch_normal = dan.second;
+    }
+
+    robot.touch = false;
+}

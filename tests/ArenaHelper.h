@@ -16,8 +16,8 @@ void test_ArenaHelper() {
     std::uniform_real_distribution<double> rnd_y(0.0, helper.height);
     std::uniform_real_distribution<double> rnd_z(0.0, helper.depth/2.0);
     std::default_random_engine re(42);
-
-    for (int i=0;i<1000000000;i++){
+#ifdef DEBUG
+    for (int i=0;i<10000000;i++){
         Vec3D point{rnd_x(re),rnd_y(re), rnd_z(re)};
 
         auto dan2 = helper.dan_to_arena_quarter_orig(point);
@@ -35,30 +35,60 @@ void test_ArenaHelper() {
 //            cout << i << " normal " << endl;
 //        }
     }
+#endif
+#ifndef DEBUG
+    re = std::default_random_engine(41);
+    clock_t begin = clock();
 
-//    re = std::default_random_engine(41);
-//    clock_t begin = clock();
-//
-//    for (int i=0;i<10000000;i++){
-//        Vec3D point{rnd_x(re),rnd_y(re), rnd_z(re)};
-//        auto dan2 = helper.dan_to_arena_quarter_orig(point);
-//    }
-//
-//    clock_t end = clock();
-//    double elapsed_secs = double(end - begin) / CLOCKS_PER_SEC;
-//
-//    cout << elapsed_secs << " s for original" << endl;
-//
+    for (int i=0;i<10000000;i++){
+        Vec3D point{rnd_x(re),rnd_y(re), rnd_z(re)};
+        auto dan2 = helper.dan_to_arena_quarter_orig(point);
+    }
+
+    clock_t end = clock();
+    double elapsed_secs = double(end - begin) / CLOCKS_PER_SEC;
+
+    cout << elapsed_secs << " s for original" << endl;
+
 //    re = std::default_random_engine(41);
 //    begin = clock();
 //
 //    for (int i=0;i<10000000;i++){
 //        Vec3D point{rnd_x(re),rnd_y(re), rnd_z(re)};
-//        auto dan2 = helper.dan_to_arena_quarter_orig(point);
+//        auto dan2 = helper.dan_to_arena_quarter_3(point);
 //    }
 //
 //    end = clock();
 //    elapsed_secs = double(end - begin) / CLOCKS_PER_SEC;
 //
-//    cout << elapsed_secs << " s for my" << endl;
+//    cout << elapsed_secs << " s for my 3" << endl;
+
+
+    re = std::default_random_engine(41);
+    begin = clock();
+
+    for (int i=0;i<10000000;i++){
+        Vec3D point{rnd_x(re),rnd_y(re), rnd_z(re)};
+        auto dan2 = helper.dan_to_arena_quarter_orig(point);
+    }
+
+    end = clock();
+    elapsed_secs = double(end - begin) / CLOCKS_PER_SEC;
+
+    cout << elapsed_secs << " s for original" << endl;
+
+    re = std::default_random_engine(41);
+    begin = clock();
+
+    for (int i=0;i<10000000;i++){
+        Vec3D point{rnd_x(re),rnd_y(re), rnd_z(re)};
+        auto dan2 = helper.dan_to_arena_quarter(point);
+    }
+
+    end = clock();
+    elapsed_secs = double(end - begin) / CLOCKS_PER_SEC;
+
+    cout << elapsed_secs << " s for my" << endl;
+#endif
+
 }

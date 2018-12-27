@@ -35,11 +35,11 @@ class ArenaHelper{
     double corner_x_threshold ;
     double corner_z_threshold ;
     double goal_top_plus_side_radius ;
-    double goal_corners_z_threshold ;
     double goal_outer_corner_x_threshold ;
     double goal_inner_corner_x_threshold ;
     double goal_outer_corner_y_threshold ;
     double goal_inner_corner_y_threshold ;
+    double half_width ;
     double half_depth ;
     double half_goal_width ;
     double goal_side_center_z ;
@@ -72,6 +72,7 @@ public:
     ArenaHelper(const model::Rules& rules);
 
     std::pair<double, Vec3D> dan_to_arena_quarter(const Vec3D& point);
+    std::pair<double, Vec3D> dan_to_arena_quarter_3(const Vec3D& point);
     std::pair<double, Vec3D> dan_to_arena_quarter_orig(const Vec3D& point);
 
     std::pair<double, Vec3D> dan_to_arena(Vec3D point);

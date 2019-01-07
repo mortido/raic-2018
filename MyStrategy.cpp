@@ -25,25 +25,11 @@ void MyStrategy::init(const model::Rules &rules, const model::Game &world) {
 
 #include <iostream>
 
-void collide_ball_with_arena(BallUnit ball){
-
-//    let distance, normal = dan_to_arena(e.position)
-//    double penetration = BALL_RADIUS - distance
-//    if (penetration > 0)
-//    ball.pos += penetration * normal;
-//    double velocity = ball.velocity * normal;
-//    if (velocity < 0) {
-//        ball.velocity -= (1.0 + BALL_ARENA_E) * velocity * normal;
-//    }
-
-}
-
 void MyStrategy::move(const model::Game &world) {
     // TODO: find best moves and store them.
 
     for (int i = 0; i < MICROTICKS_PER_TICK; i++) {
         ball.move(1.0 / TICKS_PER_SECOND / MICROTICKS_PER_TICK);
-        collide_ball_with_arena(ball);
 
 //        if abs(ball.position.z) > arena.depth / 2 + ball.radius:
 //        goal_scored()

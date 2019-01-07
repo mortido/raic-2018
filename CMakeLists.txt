@@ -7,14 +7,13 @@ set(CMAKE_CXX_FLAGS_DEBUG "${CMAKE_CXX_FLAGS_DEBUG} -Wunknown-pragmas -DDEBUG")
 
 set(BASE_SOURCE_FILES
         Runner.cpp
-        Strategy.cpp
         MyStrategy.cpp
         csimplesocket/ActiveSocket.cpp
         csimplesocket/HTTPActiveSocket.cpp
         csimplesocket/PassiveSocket.cpp
         csimplesocket/SimpleSocket.cpp
         RemoteProcessClient.cpp)
-set(MY_SOURCE_FILES Units.cpp Simulation.cpp Vec3D.cpp ArenaHelper.cpp)
+set(MY_SOURCE_FILES Vec3D.cpp ArenaHelper.cpp)
 
 set(SOURCE_FILES ${BASE_SOURCE_FILES} ${MY_SOURCE_FILES})
 

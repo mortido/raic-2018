@@ -1,9 +1,14 @@
 #pragma once
 
 #include "../Simulation.h"
+#include <iostream>
+#include <ctime>
 
+using namespace std;
 
-void test_ball_movement(){
+void test_ball_movement() {
+
+#ifdef DEBUG
     Simulation simulation;
     auto ball = BallUnit();
 
@@ -41,4 +46,35 @@ void test_ball_movement(){
 //
 //    assert(equal(ball.pos, Vec3D::ZERO, 1e-6));
 //    assert(equal(ball.velocity, Vec3D::ZERO, 2e-5));
+#endif
+
+#ifndef DEBUG
+    Simulation simulation;
+    auto ball = BallUnit();
+
+    clock_t begin = clock();
+
+    for (int i = 0; i < 80; i++) {
+        ball.pos = Vec3D(-23.019338622046326748, 17.999962430128810809, -19.14657426491466552);
+        ball.velocity = Vec3D(14.682921642666871165, 0.058461879134667917024, -1.4818202142470027205);
+        simulation.simulate_ball(ball, 500);
+    }
+
+    for (int i = 0; i < 80; i++) {
+        ball.pos = Vec3D(16.329517921537998859, 16.195591242457055614, -36.845542433926816273);
+        ball.velocity = Vec3D(-25.283203469330487678, 7.6680203103518476127, 6.3722070924858815744);
+        simulation.simulate_ball(ball, 500);
+    }
+
+    for (int i = 0; i < 40; i++) {
+        ball.pos = Vec3D(-27.995519339371629286, 2.9054418436248079516, 6.1702947673222912073);
+        ball.velocity = Vec3D(-0.57403220611490801684, 6.0725454135943017775, -12.125100730674212457);
+        simulation.simulate_ball(ball, 500);
+    }
+
+    clock_t end = clock();
+    double elapsed_secs = double(end - begin) / CLOCKS_PER_SEC;
+    cout << elapsed_secs << " s for 100 000 ball simulations" << endl;
+
+#endif
 }

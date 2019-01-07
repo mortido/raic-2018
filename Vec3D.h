@@ -63,8 +63,19 @@ public:
     inline Vec3D &clamp(double value) {
         double sq_length = this->sq_length();
         if (sq_length > value * value) {
-            *this /= sqrt(sq_length);
-            *this *= value;
+//            *this /= sqrt(sq_length);
+            *this *= value/sqrt(sq_length);
+        }
+
+        return *this;
+    }
+
+    inline Vec3D &clamp(double value, double sq_value) {
+        double sq_length = this->sq_length();
+        if (sq_length > sq_value) {
+//            *this /= sqrt(sq_length);
+//            *this *= value;
+            *this *= value/sqrt(sq_length);
         }
 
         return *this;

@@ -5,6 +5,7 @@
 #include "../Vec3D.h"
 
 void test_Vect3D() {
+#ifdef DEBUG
     Vec3D v1{1.0, 2.0, 3.0};
 
     assert (v1.x == 1.0);
@@ -67,4 +68,5 @@ void test_Vect3D() {
     assert(v1.length()==0.5);
     v1.norm();
     assert(v1.length()==1.0);
+#endif
 }

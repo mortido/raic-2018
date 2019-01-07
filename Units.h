@@ -6,6 +6,8 @@
 #include "model/Robot.h"
 #include "model/NitroPack.h"
 
+// -------------------- UNIT -------------------- //
+
 class Unit{
 public:
     Vec3D pos;
@@ -17,10 +19,32 @@ public:
     void move(double dt);
 };
 
+inline void MovingUnit::move(double dt){
+    velocity.clamp(MAX_ENTITY_SPEED);
+
+    pos += velocity * dt;
+    pos.y -= GRAVITY * dt * dt / 2;
+    velocity.y -= GRAVITY * dt;
+}
+
+// -------------------- BALL -------------------- //
+
 class BallUnit: public MovingUnit{
 public:
     void update(const model::Ball& original);
 };
+
+inline void BallUnit::update(const model::Ball &original) {
+    pos.x = original.x;
+    pos.y = original.y;
+    pos.z = original.z;
+
+    velocity.x = original.velocity_x;
+    velocity.y = original.velocity_y;
+    velocity.z = original.velocity_z;
+}
+
+// -------------------- ROBOT -------------------- //
 
 class RobotUnit: public MovingUnit{
 public:
@@ -31,8 +55,20 @@ public:
     Vec3D touch_normal;
 };
 
+// -------------------- NITRO -------------------- //
+
 class NitroPackUnit: public Unit{
     int respawn_ticks{0};
     void tick();
     void take();
 };
+
+inline void NitroPackUnit::tick() {
+    if (respawn_ticks > 0){
+        respawn_ticks --;
+    }
+}
+
+inline void NitroPackUnit::take() {
+    respawn_ticks = NITRO_PACK_RESPAWN_TICKS;
+}

@@ -6,6 +6,7 @@
 #include <random>
 #include <iostream>
 #include <ctime>
+#include <fstream>
 
 using namespace std;
 
@@ -36,58 +37,54 @@ void test_ArenaHelper() {
 //        }
     }
 #endif
+
 #ifndef DEBUG
     re = std::default_random_engine(41);
-    clock_t begin = clock();
-
+    vector<Vec3D> points;
     for (int i=0;i<10000000;i++){
         Vec3D point{rnd_x(re),rnd_y(re), rnd_z(re)};
-        auto dan2 = helper.dan_to_arena_quarter_orig(point);
+        points.push_back(point);
     }
 
+//    std::ifstream file("../noteboooks/9m_positions.csv");
+//    int id;
+//    double x,y,z;
+//    while (file >>  x >> y >> z)
+//    {
+//        Vec3D point{x, y, z};
+//        points.push_back(point);
+//    }
+//    // Close the File
+//    file.close();
+
+
+
+    clock_t begin = clock();
+    for (Vec3D& point: points){
+        auto dan2 = helper.dan_to_arena_quarter_orig(point);
+    }
     clock_t end = clock();
     double elapsed_secs = double(end - begin) / CLOCKS_PER_SEC;
-
     cout << elapsed_secs << " s for original" << endl;
 
-//    re = std::default_random_engine(41);
-//    begin = clock();
-//
-//    for (int i=0;i<10000000;i++){
-//        Vec3D point{rnd_x(re),rnd_y(re), rnd_z(re)};
-//        auto dan2 = helper.dan_to_arena_quarter_3(point);
-//    }
-//
-//    end = clock();
-//    elapsed_secs = double(end - begin) / CLOCKS_PER_SEC;
-//
-//    cout << elapsed_secs << " s for my 3" << endl;
 
 
-    re = std::default_random_engine(41);
     begin = clock();
-
-    for (int i=0;i<10000000;i++){
-        Vec3D point{rnd_x(re),rnd_y(re), rnd_z(re)};
+    for (Vec3D& point: points){
         auto dan2 = helper.dan_to_arena_quarter_orig(point);
     }
-
     end = clock();
     elapsed_secs = double(end - begin) / CLOCKS_PER_SEC;
-
     cout << elapsed_secs << " s for original" << endl;
 
-    re = std::default_random_engine(41);
-    begin = clock();
 
-    for (int i=0;i<10000000;i++){
-        Vec3D point{rnd_x(re),rnd_y(re), rnd_z(re)};
+
+    begin = clock();
+    for (Vec3D& point: points){
         auto dan2 = helper.dan_to_arena_quarter(point);
     }
-
     end = clock();
     elapsed_secs = double(end - begin) / CLOCKS_PER_SEC;
-
     cout << elapsed_secs << " s for my" << endl;
 #endif
 

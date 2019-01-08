@@ -6,7 +6,7 @@
 
 using namespace std;
 
-void test_ball_movement() {
+void test_tricky_ball_movement() {
 
 #ifdef DEBUG
     Simulation simulation;

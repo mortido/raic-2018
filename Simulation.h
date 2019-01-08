@@ -23,7 +23,7 @@ inline void Simulation::collide_ball_with_arena(BallUnit &ball) {
         double velocity = ball.velocity * dan.second;
         ball.pos += penetration * dan.second;
         if (velocity < 0) {
-            ball.velocity -= (1.0 + BALL_ARENA_E) * dan.second * velocity;
+            ball.velocity -= (1.0 + BALL_ARENA_E) * velocity * dan.second;
         }
     }
 }
@@ -35,18 +35,18 @@ inline void Simulation::simulate_ball(BallUnit &ball, int ticks) {
 
     for (int k = 0; k < ticks; k++) {
         // TODO: add check for players.
-        BallUnit ball2 = ball;
-        ball2.move(tick_dt);
-
-        auto dan = arena.dan_to_arena(ball2.pos);
-
-        if (dan.first <= BALL_RADIUS) {//} + ball.velocity.length() * tick_dt) {
+//        BallUnit ball2 = ball;
+//        ball2.move(tick_dt);
+//
+//        auto dan = arena.dan_to_arena(ball2.pos);
+//
+//        if (dan.first <= BALL_RADIUS || (ball.velocity.y > 0) != (ball2.velocity.y > 0)) {// + ball.velocity.length() * tick_dt) {
             for (int i = 0; i < MICROTICKS_PER_TICK; i++) {
                 ball.move(microtick_dt);
                 collide_ball_with_arena(ball);
             }
-        } else {
-            ball.move(tick_dt);
-        }
+//        } else {
+//            ball.move(tick_dt);
+//        }
     }
 }

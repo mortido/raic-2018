@@ -298,7 +298,7 @@ inline std::pair<double, Vec3D> ArenaHelper::dan_to_arena_quarter(const Vec3D &p
 
         // y
 //            dan_to_plane(point, ceiling_goal_point, ceiling_normal, dan);
-        dan_to_plane(ceiling_goal_point.z - point.z, ceiling_normal, dan);
+        dan_to_plane(ceiling_goal_point.y - point.y, ceiling_normal, dan);
 
         // Goal back corners (bottom_radius == goal_top_radius)
         if (point.z > goal_z_back_radius_threshold) {

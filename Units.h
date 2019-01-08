@@ -23,7 +23,7 @@ inline void MovingUnit::move(double dt){
     velocity.clamp(MAX_ENTITY_SPEED);
 
     pos += velocity * dt;
-    pos.y -= GRAVITY * dt * dt / 2;
+    pos.y -= GRAVITY * dt * dt / 2.0;
     velocity.y -= GRAVITY * dt;
 }
 

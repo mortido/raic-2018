@@ -80,6 +80,14 @@ public:
 
         return *this;
     }
+
+    inline Vec3D &abs(){
+        this->x=fabs(this->x);
+        this->y=fabs(this->y);
+        this->z=fabs(this->z);
+
+        return *this;
+    }
 };
 
 inline Vec3D operator+(Vec3D a, const Vec3D &b) {

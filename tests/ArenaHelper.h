@@ -65,7 +65,7 @@ void test_ArenaHelper() {
     }
     clock_t end = clock();
     double elapsed_secs = double(end - begin) / CLOCKS_PER_SEC;
-    cout << elapsed_secs << " s for original" << endl;
+    cout << elapsed_secs << " s for original dan_to_arena_quarter" << endl;
 
 
 
@@ -75,7 +75,7 @@ void test_ArenaHelper() {
     }
     end = clock();
     elapsed_secs = double(end - begin) / CLOCKS_PER_SEC;
-    cout << elapsed_secs << " s for original" << endl;
+    cout << elapsed_secs << " s for original dan_to_arena_quarter" << endl;
 
 
 
@@ -85,7 +85,8 @@ void test_ArenaHelper() {
     }
     end = clock();
     elapsed_secs = double(end - begin) / CLOCKS_PER_SEC;
-    cout << elapsed_secs << " s for my" << endl;
+    cout << elapsed_secs << " s for my dan_to_arena_quarter" << endl;
+    cout << endl;
 #endif
 
 }

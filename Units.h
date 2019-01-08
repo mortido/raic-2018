@@ -17,15 +17,31 @@ class MovingUnit: public Unit{
 public:
     Vec3D velocity;
     void move(double dt);
+    void move_no_grav(double dt);
+    void move_only_grav(double dt);
 };
 
 inline void MovingUnit::move(double dt){
     velocity.clamp(MAX_ENTITY_SPEED);
 
     pos += velocity * dt;
+    double speed_change = GRAVITY * dt;
+
+    pos.y -= speed_change * dt / 2.0;
+    velocity.y -= speed_change;
+}
+
+inline void MovingUnit::move_no_grav(double dt) {
+    velocity.clamp(MAX_ENTITY_SPEED);
+    pos += velocity * dt;
+}
+
+inline void MovingUnit::move_only_grav(double dt) {
     pos.y -= GRAVITY * dt * dt / 2.0;
     velocity.y -= GRAVITY * dt;
 }
+
+
 
 // -------------------- BALL -------------------- //
 

@@ -8,20 +8,23 @@
 
 // -------------------- UNIT -------------------- //
 
-class Unit{
+class Unit {
 public:
     Vec3D pos;
 };
 
-class MovingUnit: public Unit{
+class MovingUnit : public Unit {
 public:
     Vec3D velocity;
+
     void move(double dt);
+
     void move_no_grav(double dt);
+
     void move_only_grav(double dt);
 };
 
-inline void MovingUnit::move(double dt){
+inline void MovingUnit::move(double dt) {
     velocity.clamp(MAX_ENTITY_SPEED);
 
     pos += velocity * dt;
@@ -45,9 +48,9 @@ inline void MovingUnit::move_only_grav(double dt) {
 
 // -------------------- BALL -------------------- //
 
-class BallUnit: public MovingUnit{
+class BallUnit : public MovingUnit {
 public:
-    void update(const model::Ball& original);
+    void update(const model::Ball &original);
 };
 
 inline void BallUnit::update(const model::Ball &original) {
@@ -62,7 +65,7 @@ inline void BallUnit::update(const model::Ball &original) {
 
 // -------------------- ROBOT -------------------- //
 
-class RobotUnit: public MovingUnit{
+class RobotUnit : public MovingUnit {
 public:
     double radius;
     double radius_change_speed{0};
@@ -73,15 +76,18 @@ public:
 
 // -------------------- NITRO -------------------- //
 
-class NitroPackUnit: public Unit{
+class NitroPackUnit : public Unit {
+public:
     int respawn_ticks{0};
+
     void tick();
+
     void take();
 };
 
 inline void NitroPackUnit::tick() {
-    if (respawn_ticks > 0){
-        respawn_ticks --;
+    if (respawn_ticks > 0) {
+        respawn_ticks--;
     }
 }
 

@@ -1,7 +1,11 @@
 #pragma once
 
+#include <vector>
+
 #include "Units.h"
 #include "ArenaHelper.h"
+
+using namespace std;
 
 class Simulation {
 public:
@@ -9,13 +13,38 @@ public:
 //    int counter = 0;
 
     void collide_ball_with_arena(BallUnit &ball);
-//    void collide_robot_with_arena(RobotUnit& robot);
-//
-//    void collide_ball_with_robot(BallUnit& ball, RobotUnit& robot);
-//    void collide_robot_with_robot(RobotUnit& a, RobotUnit& b);
+
+    void collide_robot_with_ball(RobotUnit &robot, BallUnit &ball, double hit_e_plus_1);
+
+    void collide_robot_with_robot(RobotUnit &robot_a, RobotUnit &robot_b, double hit_e_plus_1);
+
+    void collide_robot_with_arena(RobotUnit &robot);
 
     void simulate_ball(BallUnit &ball, int ticks);
+
+    void simulate_tick(vector<RobotUnit> robots, BallUnit ball, vector<NitroPackUnit> nitro_paks);
 };
+
+inline void Simulation::simulate_tick(vector<RobotUnit> robots, BallUnit ball, vector<NitroPackUnit> nitro_paks) {
+//    let delta_time = 1 / TICKS_PER_SECOND
+//    for _ in 0 .. MICROTICKS_PER_TICK - 1:
+//    update(delta_time / MICROTICKS_PER_TICK)
+    // TODO: check ball for requirements for full simulation.
+
+    // TODO: check robots if they need to be fully simulated.
+
+    for(RobotUnit robot:robots){
+        // TODO: replace in case of jumping with interval...
+//        robot.radius = ROBOT_MIN_RADIUS + ROBOT_D_RADIUS * robot.radius_change_speed / ROBOT_MAX_JUMP_SPEED;
+        robot.radius = robot.radius_change_speed > 0.0 ? ROBOT_MAX_RADIUS : ROBOT_MIN_RADIUS ;
+    }
+
+
+
+    for (auto pack:nitro_paks) {
+        pack.tick();
+    }
+}
 
 inline void Simulation::collide_ball_with_arena(BallUnit &ball) {
     auto dan = arena.dan_to_arena(ball.pos);
@@ -24,10 +53,65 @@ inline void Simulation::collide_ball_with_arena(BallUnit &ball) {
         double velocity = ball.velocity * dan.second;
         ball.pos += penetration * dan.second;
         if (velocity < 0) {
-            ball.velocity -= (1.0 + BALL_ARENA_E) * velocity * dan.second;
+            ball.velocity -= BALL_ARENA_E_PLUS_1 * velocity * dan.second;
         }
 //        counter ++;
     }
+}
+
+inline void Simulation::collide_robot_with_ball(RobotUnit &robot, BallUnit &ball, double hit_e_plus_1) {
+    auto delta_position = ball.pos - robot.pos;
+    double sq_distance = delta_position.sq_length();
+    if (sq_distance < ROBOT_AND_BALL_R_2) {
+        double distance = sqrt(sq_distance);
+        double penetration = ROBOT_AND_BALL_R - distance;
+
+        delta_position /= distance;
+        robot.pos -= delta_position * penetration * K_ROBOT_WITH_BALL;
+        ball.pos += delta_position * penetration * K_BALL_WITH_ROBOT;
+        double delta_velocity = (ball.velocity - robot.velocity) * delta_position - robot.radius_change_speed;
+        if (delta_velocity < 0) {
+            delta_position *= delta_velocity * hit_e_plus_1;
+            robot.velocity += delta_position * K_ROBOT_WITH_BALL;
+            ball.velocity -= delta_position * K_BALL_WITH_ROBOT;
+        }
+    }
+}
+
+inline void Simulation::collide_robot_with_robot(RobotUnit &robot_a, RobotUnit &robot_b, double hit_e_plus_1) {
+    auto delta_position = robot_b.pos - robot_a.pos;
+    double sq_distance = delta_position.sq_length();
+    if (sq_distance < ROBOT_AND_BALL_R_2) {
+        double distance = sqrt(sq_distance);
+        double penetration = ROBOT_AND_BALL_R - distance;
+
+        delta_position /= distance;
+        robot_a.pos -= delta_position * penetration * K_ROBOT_WITH_ROBOT;
+        robot_b.pos += delta_position * penetration * K_ROBOT_WITH_ROBOT;
+        double delta_velocity = (robot_b.velocity - robot_a.velocity) * delta_position - robot_a.radius_change_speed -
+                                robot_b.radius_change_speed;
+        if (delta_velocity < 0) {
+            delta_position *= delta_velocity * hit_e_plus_1;
+            robot_a.velocity += delta_position * K_ROBOT_WITH_ROBOT;
+            robot_b.velocity -= delta_position * K_ROBOT_WITH_ROBOT;
+        }
+    }
+}
+
+inline void Simulation::collide_robot_with_arena(RobotUnit &robot) {
+    auto dan = arena.dan_to_arena(robot.pos);
+    if (dan.first < robot.radius - 1e-12) {
+        double penetration = robot.radius - dan.first;
+        double velocity = robot.velocity * dan.second - robot.radius_change_speed;
+        robot.pos += penetration * dan.second;
+        if (velocity < 0) {
+            robot.velocity -= velocity * dan.second;
+        }
+//        counter ++;
+        robot.touch = true;
+        robot.touch_normal = dan.second;
+    }
+    robot.touch = false;
 }
 
 inline void Simulation::simulate_ball(BallUnit &ball, int ticks) {

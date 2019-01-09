@@ -18,7 +18,7 @@ void test_ArenaHelper() {
     std::uniform_real_distribution<double> rnd_z(0.0, helper.depth/2.0);
     std::default_random_engine re(42);
 #ifdef DEBUG
-    for (int i=0;i<10000000;i++){
+    for (int i=0;i<100000000;i++){
         Vec3D point{rnd_x(re),rnd_y(re), rnd_z(re)};
 
         auto dan2 = helper.dan_to_arena_quarter_orig(point);
@@ -36,6 +36,8 @@ void test_ArenaHelper() {
 //            cout << i << " normal " << endl;
 //        }
     }
+
+    cout << " ---" << endl;
 #endif
 
 #ifndef DEBUG

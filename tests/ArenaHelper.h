@@ -13,20 +13,32 @@ using namespace std;
 void test_ArenaHelper() {
     ArenaHelper helper;
 
-    std::uniform_real_distribution<double> rnd_x(0.0, helper.width/2.0);
-    std::uniform_real_distribution<double> rnd_y(0.0, helper.height);
-    std::uniform_real_distribution<double> rnd_z(0.0, helper.depth/2.0);
+    std::uniform_real_distribution<double> rnd_x(0.0, helper.width / 2.0 + 3.0);
+    std::uniform_real_distribution<double> rnd_y(-3.0, helper.height + 3.0);
+    std::uniform_real_distribution<double> rnd_z(0.0, helper.depth / 2.0 + helper.goal_depth + 3.0);
     std::default_random_engine re(42);
 #ifdef DEBUG
-    for (int i=0;i<100000000;i++){
-        Vec3D point{rnd_x(re),rnd_y(re), rnd_z(re)};
+    for (int i = 0; i < 100000000; i++) {
+
+//        if (i==8256){
+//            int y=0;
+//        }
+
+        Vec3D point{rnd_x(re), rnd_y(re), rnd_z(re)};
 
         auto dan2 = helper.dan_to_arena_quarter_orig(point);
 
+        if (dan2.first < -0.167){
+            continue;
+        }
+
         auto dan1 = helper.dan_to_arena_quarter(point);
 
-        assert (dan1.first==dan2.first);
-        assert (dan1.second==dan2.second);
+//        if (dan1.first != dan2.first) {
+//            int y=0;
+//        }
+        assert (dan1.first == dan2.first);
+        assert (dan1.second == dan2.second);
 
 //        if(dan1.first!=dan2.first){
 //            cout << i << " dist " << dan1.first << " " << dan2.first << endl;

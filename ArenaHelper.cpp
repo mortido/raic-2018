@@ -55,9 +55,9 @@ void ArenaHelper::calc_help_fields() {
     corner_z_threshold = (depth / 2.0) - corner_radius;
     goal_top_plus_side_radius = goal_top_radius + goal_side_radius;
     goal_outer_corner_x_threshold = (goal_width / 2.0) + goal_side_radius;
-    goal_inner_corner_x_threshold = (goal_width / 2.0) - goal_side_radius;
+    goal_inner_corner_x_threshold = (goal_width / 2.0) - goal_top_radius;
     goal_outer_corner_y_threshold = goal_height + goal_side_radius;
-    goal_inner_corner_y_threshold = goal_height - goal_side_radius;
+    goal_inner_corner_y_threshold = goal_height - goal_top_radius;
     half_width = width / 2.0;
     half_depth = depth / 2.0;
     half_goal_width = goal_width / 2.0;

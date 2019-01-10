@@ -26,20 +26,42 @@ public:
 };
 
 inline void Simulation::simulate_tick(vector<RobotUnit> robots, BallUnit ball, vector<NitroPackUnit> nitro_paks) {
-//    let delta_time = 1 / TICKS_PER_SECOND
-//    for _ in 0 .. MICROTICKS_PER_TICK - 1:
-//    update(delta_time / MICROTICKS_PER_TICK)
+//    shuffle(robots)
     // TODO: check ball for requirements for full simulation.
 
     // TODO: check robots if they need to be fully simulated.
 
-    for(RobotUnit robot:robots){
+    for (RobotUnit robot:robots) {
         // TODO: replace in case of jumping with interval...
 //        robot.radius = ROBOT_MIN_RADIUS + ROBOT_D_RADIUS * robot.radius_change_speed / ROBOT_MAX_JUMP_SPEED;
-        robot.radius = robot.radius_change_speed > 0.0 ? ROBOT_MAX_RADIUS : ROBOT_MIN_RADIUS ;
+        robot.radius = robot.radius_change_speed > 0.0 ? ROBOT_MAX_RADIUS : ROBOT_MIN_RADIUS;
     }
 
+    ball.precise_calc = false;
 
+
+    BallUnit ball_next = ball;
+    ball_next.move(TICK_DT);
+    auto dan_ball_next = arena.dan_to_arena(ball_next.pos);
+
+    if (dan_ball_next.first < BALL_RADIUS) {
+        sim_ball_micros = true;
+    } else {
+        double temp = dan_ball_next.first - BALL_RADIUS;
+        if (temp <= ball_next.velocity * dan_ball_next.second * TICK_DT) {
+            sim_ball_micros = true;
+        } else {
+            ball.pos = ball_next.pos;
+            ball.velocity = ball_next.velocity;
+        }
+    }
+
+    if (sim_ball_micros) {
+        for (int micro_tick = 0; micro_tick < MICROTICKS_PER_TICK; micro_tick++) {
+            ball.move(MICROTICK_100_DT);
+            collide_ball_with_arena(ball);
+        }
+    }
 
     for (auto pack:nitro_paks) {
         pack.tick();
@@ -88,8 +110,8 @@ inline void Simulation::collide_robot_with_robot(RobotUnit &robot_a, RobotUnit &
         delta_position /= distance;
         robot_a.pos -= delta_position * penetration * K_ROBOT_WITH_ROBOT;
         robot_b.pos += delta_position * penetration * K_ROBOT_WITH_ROBOT;
-        double delta_velocity = (robot_b.velocity - robot_a.velocity) * delta_position - robot_a.radius_change_speed -
-                                robot_b.radius_change_speed;
+        double delta_velocity = (robot_b.velocity - robot_a.velocity) * delta_position
+                                - robot_a.radius_change_speed - robot_b.radius_change_speed;
         if (delta_velocity < 0) {
             delta_position *= delta_velocity * hit_e_plus_1;
             robot_a.velocity += delta_position * K_ROBOT_WITH_ROBOT;
@@ -116,9 +138,6 @@ inline void Simulation::collide_robot_with_arena(RobotUnit &robot) {
 
 inline void Simulation::simulate_ball(BallUnit &ball, int ticks) {
 
-    double tick_dt = 1.0 / TICKS_PER_SECOND;
-    double microtick_dt = tick_dt / MICROTICKS_PER_TICK;
-
     for (int k = 0; k < ticks; k++) {
         // TODO: add check for players.
 //        BallUnit ball2 = ball;
@@ -127,7 +146,7 @@ inline void Simulation::simulate_ball(BallUnit &ball, int ticks) {
 //        ball3.move_only_grav(tick_dt);
 
         BallUnit ball3 = ball;
-        ball3.move(tick_dt);
+        ball3.move(TICK_DT);
 
 //        auto dan2 = arena.dan_to_arena(ball2.pos);
         auto dan3 = arena.dan_to_arena(ball3.pos);
@@ -137,7 +156,7 @@ inline void Simulation::simulate_ball(BallUnit &ball, int ticks) {
 
         if (dan3.first < BALL_RADIUS) { //(dan2.first <= BALL_RADIUS || dan3.first < BALL_RADIUS) {
             for (int i = 0; i < MICROTICKS_PER_TICK; i++) {
-                ball.move(microtick_dt);
+                ball.move(MICROTICK_100_DT);
                 collide_ball_with_arena(ball);
             }
         } else {
@@ -146,9 +165,9 @@ inline void Simulation::simulate_ball(BallUnit &ball, int ticks) {
 //            temp = temp * temp;
 
 //            if (temp <= ball3.velocity.sq_length() * tick_dt * tick_dt) {
-            if (temp <= ball3.velocity * dan3.second * tick_dt) {
+            if (temp <= ball3.velocity * dan3.second * TICK_DT) {
                 for (int i = 0; i < MICROTICKS_PER_TICK; i++) {
-                    ball.move(microtick_dt);
+                    ball.move(MICROTICK_100_DT);
                     collide_ball_with_arena(ball);
                 }
             } else {

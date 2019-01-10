@@ -50,6 +50,7 @@ inline void MovingUnit::move_only_grav(double dt) {
 
 class BallUnit : public MovingUnit {
 public:
+    bool precise_calc{false};
     void update(const model::Ball &original);
 };
 

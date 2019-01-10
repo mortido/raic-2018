@@ -12,14 +12,21 @@
 #define ROBOT_ARENA_E 0
 #define ROBOT_RADIUS 1
 #define ROBOT_MASS 2
+
 #define TICKS_PER_SECOND 60
 #define MICROTICKS_PER_TICK 100
+#define TICK_DT 1.0 / 60.0
+#define MICROTICK_100_DT 1.0 / 6000.0
+#define MICROTICK_10_DT 1.0 / 600.0
 #define RESET_TICKS 2 * TICKS_PER_SECOND
+
 #define BALL_ARENA_E 0.7
 #define BALL_RADIUS 2
 #define BALL_MASS 1
+
 #define MIN_HIT_E 0.4
 #define MAX_HIT_E 0.5
+
 #define MAX_ENTITY_SPEED 100.0
 #define MAX_NITRO_AMOUNT 100
 #define START_NITRO_AMOUNT 50

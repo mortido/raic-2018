@@ -46,7 +46,7 @@ void test_ball_movement_on_empty_arena() {
 
     //////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-    int moves_to_check = 15;
+    int moves_to_check = 1;
 
     for (int i = 0; i < positions.size() - moves_to_check; i++) {
         bool can = true;

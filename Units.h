@@ -70,6 +70,10 @@ class RobotUnit : public MovingUnit {
 public:
     double radius;
     double radius_change_speed{0};
+    Vec3D target_velocity;
+    bool use_nitro;
+
+    double nitro;
 
     bool touch;
     Vec3D touch_normal;

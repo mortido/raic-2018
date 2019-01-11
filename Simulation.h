@@ -26,7 +26,7 @@ public:
 };
 
 inline void Simulation::simulate_tick(vector<RobotUnit> robots, BallUnit ball, vector<NitroPackUnit> nitro_paks) {
-//    shuffle(robots)
+
     // TODO: check ball for requirements for full simulation.
 
     // TODO: check robots if they need to be fully simulated.
@@ -37,31 +37,70 @@ inline void Simulation::simulate_tick(vector<RobotUnit> robots, BallUnit ball, v
         robot.radius = robot.radius_change_speed > 0.0 ? ROBOT_MAX_RADIUS : ROBOT_MIN_RADIUS;
     }
 
-    ball.precise_calc = false;
+    for (int i = 0; i < MICROTICKS_PER_TICK; i++) {
+        //    shuffle(robots)
+        for (auto robot:robots) {
+
+            // TODO: velocity
+            if(robot.touch){
+                Vec3D target_velocity = clamp(robot.target_velocity, ROBOT_MAX_GROUND_SPEED);
+                target_velocity -= robot.touch_normal * (robot.touch_normal * target_velocity);
 
 
-    BallUnit ball_next = ball;
-    ball_next.move(TICK_DT);
-    auto dan_ball_next = arena.dan_to_arena(ball_next.pos);
+                let target_velocity_change = target_velocity - robot.velocity
+                if length(target_velocity_change) > 0:
+                let acceleration = ROBOT_ACCELERATION * max(0, robot.touch_normal.y)
+                robot.velocity += clamp(
+                        normalize(target_velocity_change) * acceleration * delta_time,
+                        length(target_velocity_change))
+            }
 
-    if (dan_ball_next.first < BALL_RADIUS) {
-        sim_ball_micros = true;
-    } else {
-        double temp = dan_ball_next.first - BALL_RADIUS;
-        if (temp <= ball_next.velocity * dan_ball_next.second * TICK_DT) {
-            sim_ball_micros = true;
-        } else {
-            ball.pos = ball_next.pos;
-            ball.velocity = ball_next.velocity;
+            // TODO: nitro
+            if(robot.use_nitro){
+
+
+
+
+
+            }
+
+            robot.move(MICROTICK_100_DT);
+        }
+
+        ball.move(MICROTICK_100_DT);
+
+        for (int k = 1; k < robots.size(); k++) {
+            for (int j = 0; j < k; j++) {
+                collide_robot_with_robot(robots[k], robots[j],);
+            }
+        }
+
+        for (auto robot:robots) {
+            collide_robot_with_ball(robot, ball,);
+            collide_robot_with_arena(robot);
+        }
+
+        collide_ball_with_arena(ball);
+
+//        // TODO: score goal
+//        if abs(ball.position.z) > arena.depth / 2 + ball.radius:
+//        goal_scored()
+
+        for (auto robot:robots) {
+            if (robot.nitro == MAX_NITRO_AMOUNT) {
+                continue;
+            }
+
+            for (auto pack: nitro_paks) {
+                if (pack.respawn_ticks == 0 &&
+                    (robot.pos - pack.pos).sq_length() < (robot.radius + BALL_RADIUS) * (robot.radius + BALL_RADIUS)) {
+                    robot.nitro = MAX_NITRO_AMOUNT;
+                    pack.take();
+                }
+            }
         }
     }
 
-    if (sim_ball_micros) {
-        for (int micro_tick = 0; micro_tick < MICROTICKS_PER_TICK; micro_tick++) {
-            ball.move(MICROTICK_100_DT);
-            collide_ball_with_arena(ball);
-        }
-    }
 
     for (auto pack:nitro_paks) {
         pack.tick();

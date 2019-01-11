@@ -18,7 +18,7 @@ void test_ArenaHelper() {
     std::uniform_real_distribution<double> rnd_z(0.0, helper.depth / 2.0 + helper.goal_depth + 3.0);
     std::default_random_engine re(42);
 #ifdef DEBUG
-    for (int i = 0; i < 100000000; i++) {
+    for (int i = 0; i < 10000000000; i++) {
 
 //        if (i==8256){
 //            int y=0;

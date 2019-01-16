@@ -22,46 +22,67 @@ public:
 
     void simulate_ball(BallUnit &ball, int ticks);
 
-    void simulate_tick(vector<RobotUnit> robots, BallUnit ball, vector<NitroPackUnit> nitro_paks);
+    void simulate_tick(vector<RobotUnit> &robots, BallUnit &ball, vector<NitroPackUnit> &nitro_paks);
 };
 
-inline void Simulation::simulate_tick(vector<RobotUnit> robots, BallUnit ball, vector<NitroPackUnit> nitro_paks) {
+inline void Simulation::simulate_tick(vector<RobotUnit> &robots, BallUnit &ball, vector<NitroPackUnit> &nitro_paks) {
 
-    // TODO: check ball for requirements for full simulation.
-
-    // TODO: check robots if they need to be fully simulated.
-
-    for (RobotUnit robot:robots) {
+    for (RobotUnit &robot:robots) {
         // TODO: replace in case of jumping with interval...
 //        robot.radius = ROBOT_MIN_RADIUS + ROBOT_D_RADIUS * robot.radius_change_speed / ROBOT_MAX_JUMP_SPEED;
         robot.radius = robot.radius_change_speed > 0.0 ? ROBOT_MAX_RADIUS : ROBOT_MIN_RADIUS;
+
+        // TODO: calc only when need it.
+        robot.target_ground_velocity = clamp(robot.target_velocity, ROBOT_MAX_GROUND_SPEED);
+
+        robot.precise_calc = false;
+
+        if (!robot.touch || robot.use_nitro || robot.touch_normal.y < 1.0 || robot.radius_change_speed > 0) {
+            robot.precise_calc = true;
+        } else {
+            // TODO: check for all others cases for precise calc.
+        }
     }
 
     for (int i = 0; i < MICROTICKS_PER_TICK; i++) {
         //    shuffle(robots)
-        for (auto robot:robots) {
+        for (auto &robot:robots) {
 
-            // TODO: velocity
-            if(robot.touch){
-                Vec3D target_velocity = clamp(robot.target_velocity, ROBOT_MAX_GROUND_SPEED);
-                target_velocity -= robot.touch_normal * (robot.touch_normal * target_velocity);
+            if (robot.touch && robot.touch_normal.y > 0.0) {
+                Vec3D target_velocity_change = robot.touch_normal;
+                target_velocity_change *= -(robot.touch_normal * robot.target_ground_velocity);
+                target_velocity_change += robot.target_ground_velocity;
+                target_velocity_change -= robot.velocity;
 
-
-                let target_velocity_change = target_velocity - robot.velocity
-                if length(target_velocity_change) > 0:
-                let acceleration = ROBOT_ACCELERATION * max(0, robot.touch_normal.y)
-                robot.velocity += clamp(
-                        normalize(target_velocity_change) * acceleration * delta_time,
-                        length(target_velocity_change))
+                double l = target_velocity_change.sq_length();
+                if (l > 0) {//1e-13) {
+                    double max_change = MICROTICK_100_DT * robot.touch_normal.y * ROBOT_ACCELERATION;
+                    if (l > max_change * max_change) {
+                        l = sqrt(l);
+                        target_velocity_change *= max_change / l;
+                    }
+                    robot.velocity += target_velocity_change;
+                }
             }
 
-            // TODO: nitro
-            if(robot.use_nitro){
+            if (robot.use_nitro && robot.nitro > 0) {
+                Vec3D target_velocity_change = robot.target_velocity;
+                target_velocity_change -= robot.velocity;
 
+                double l = target_velocity_change.sq_length();
+                if (l > 0) {//1e-13) {
+                    l = sqrt(l);
+                    double max_change = fmin(ROBOT_NITRO_ACCELERATION * MICROTICK_100_DT,
+                                             robot.nitro * NITRO_POINT_VELOCITY_CHANGE);
 
+                    if (l > max_change) {
+                        target_velocity_change *= max_change / l;
+                        l = max_change;
+                    }
 
-
-
+                    robot.velocity += target_velocity_change;
+                    robot.nitro -= l / NITRO_POINT_VELOCITY_CHANGE;
+                }
             }
 
             robot.move(MICROTICK_100_DT);
@@ -71,29 +92,31 @@ inline void Simulation::simulate_tick(vector<RobotUnit> robots, BallUnit ball, v
 
         for (int k = 1; k < robots.size(); k++) {
             for (int j = 0; j < k; j++) {
-                collide_robot_with_robot(robots[k], robots[j],);
+                collide_robot_with_robot(robots[k], robots[j], MAX_HIT_E_PLUS_1); // TODO: HIT_E_CHANGE
             }
         }
 
-        for (auto robot:robots) {
-            collide_robot_with_ball(robot, ball,);
+        for (auto &robot:robots) {
+            collide_robot_with_ball(robot, ball, MAX_HIT_E_PLUS_1); // TODO: HIT_E_CHANGE
             collide_robot_with_arena(robot);
         }
 
         collide_ball_with_arena(ball);
 
-//        // TODO: score goal
-//        if abs(ball.position.z) > arena.depth / 2 + ball.radius:
-//        goal_scored()
+//        if (abs(ball.pos.z) > arena.depth / 2 + BALL_RADIUS) {
+//            std::cout << "GOOOOOOOAL!!!" << std::endl;
+//        }
 
-        for (auto robot:robots) {
+
+        for (auto &robot:robots) {
             if (robot.nitro == MAX_NITRO_AMOUNT) {
                 continue;
             }
 
-            for (auto pack: nitro_paks) {
+            for (auto &pack: nitro_paks) {
                 if (pack.respawn_ticks == 0 &&
-                    (robot.pos - pack.pos).sq_length() < (robot.radius + BALL_RADIUS) * (robot.radius + BALL_RADIUS)) {
+                    (robot.pos - pack.pos).sq_length() < (robot.radius + NITRO_PACK_RADIUS)
+                                                         * (robot.radius + NITRO_PACK_RADIUS)) {
                     robot.nitro = MAX_NITRO_AMOUNT;
                     pack.take();
                 }
@@ -101,24 +124,11 @@ inline void Simulation::simulate_tick(vector<RobotUnit> robots, BallUnit ball, v
         }
     }
 
-
-    for (auto pack:nitro_paks) {
+    for (auto &pack:nitro_paks) {
         pack.tick();
     }
 }
 
-inline void Simulation::collide_ball_with_arena(BallUnit &ball) {
-    auto dan = arena.dan_to_arena(ball.pos);
-    if (dan.first < BALL_RADIUS - 1e-12) {
-        double penetration = BALL_RADIUS - dan.first;
-        double velocity = ball.velocity * dan.second;
-        ball.pos += penetration * dan.second;
-        if (velocity < 0) {
-            ball.velocity -= BALL_ARENA_E_PLUS_1 * velocity * dan.second;
-        }
-//        counter ++;
-    }
-}
 
 inline void Simulation::collide_robot_with_ball(RobotUnit &robot, BallUnit &ball, double hit_e_plus_1) {
     auto delta_position = ball.pos - robot.pos;
@@ -142,9 +152,9 @@ inline void Simulation::collide_robot_with_ball(RobotUnit &robot, BallUnit &ball
 inline void Simulation::collide_robot_with_robot(RobotUnit &robot_a, RobotUnit &robot_b, double hit_e_plus_1) {
     auto delta_position = robot_b.pos - robot_a.pos;
     double sq_distance = delta_position.sq_length();
-    if (sq_distance < ROBOT_AND_BALL_R_2) {
+    if (sq_distance < ROBOT_AND_ROBOT_R_2) {
         double distance = sqrt(sq_distance);
-        double penetration = ROBOT_AND_BALL_R - distance;
+        double penetration = ROBOT_AND_ROBOT_R - distance;
 
         delta_position /= distance;
         robot_a.pos -= delta_position * penetration * K_ROBOT_WITH_ROBOT;
@@ -156,6 +166,19 @@ inline void Simulation::collide_robot_with_robot(RobotUnit &robot_a, RobotUnit &
             robot_a.velocity += delta_position * K_ROBOT_WITH_ROBOT;
             robot_b.velocity -= delta_position * K_ROBOT_WITH_ROBOT;
         }
+    }
+}
+
+inline void Simulation::collide_ball_with_arena(BallUnit &ball) {
+    auto dan = arena.dan_to_arena(ball.pos);
+    if (dan.first < BALL_RADIUS - 1e-12) {
+        double penetration = BALL_RADIUS - dan.first;
+        double velocity = ball.velocity * dan.second;
+        ball.pos += penetration * dan.second;
+        if (velocity < 0) {
+            ball.velocity -= BALL_ARENA_E_PLUS_1 * velocity * dan.second;
+        }
+//        counter ++;
     }
 }
 
@@ -171,8 +194,9 @@ inline void Simulation::collide_robot_with_arena(RobotUnit &robot) {
 //        counter ++;
         robot.touch = true;
         robot.touch_normal = dan.second;
+    } else {
+        robot.touch = false;
     }
-    robot.touch = false;
 }
 
 inline void Simulation::simulate_ball(BallUnit &ball, int ticks) {

@@ -26,6 +26,8 @@
 
 #define MIN_HIT_E 0.4
 #define MAX_HIT_E 0.5
+#define MIN_HIT_E_PLUS_1 1.4
+#define MAX_HIT_E_PLUS_1 1.5
 
 #define MAX_ENTITY_SPEED 100.0
 #define MAX_NITRO_AMOUNT 100
@@ -39,6 +41,8 @@
 #define NITRO_PACK_RESPAWN_TICKS 10 * TICKS_PER_SECOND
 #define GRAVITY 30
 
+#define ROBOT_AND_ROBOT_R 2.0
+#define ROBOT_AND_ROBOT_R_2 4.0
 #define ROBOT_AND_BALL_R 3.0
 #define ROBOT_AND_BALL_R_2 9.0
 #define BALL_ARENA_E_PLUS_1 1.7

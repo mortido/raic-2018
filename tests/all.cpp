@@ -5,6 +5,7 @@
 #include "ArenaHelper.h"
 #include "Simulator.h"
 #include "Simulator_BallError.h"
+#include "../Node.h"
 
 int main() {
 //    test_Vect3D();

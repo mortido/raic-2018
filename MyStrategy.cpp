@@ -17,31 +17,87 @@ MyStrategy::act(const model::Robot &me, const model::Rules &rules, const model::
     last_tick = game.current_tick;
 
     // TODO: apply best moves.
+//    if(me.id==1) {
+        action.target_velocity_x = game.ball.x - me.x;
+        action.target_velocity_y = game.ball.y - me.y;
+        action.target_velocity_z = game.ball.z - me.z;
+//    }
 }
 
 void MyStrategy::init(const model::Rules &rules, const model::Game &world) {
-    // TODO: init simulation
+    for (int i = 0; i < world.robots.size(); i++) {
+        robots.emplace_back(RobotUnit());
+    }
+
+    for (int i = 0; i < world.nitro_packs.size(); i++) {
+        nitros.emplace_back(NitroPackUnit());
+    }
 }
 
 #include <iostream>
+#include <ctime>
 
 void MyStrategy::move(const model::Game &world) {
-    // TODO: find best moves and store them.
+//    cout << world.current_tick << endl;
+//
+//    if (world.current_tick) {
+//
+//        for (int i = 0; i < 3; i++) {
+//            robots[i].target_velocity = ball.pos - robots[i].pos;
+//        }
+//
+//        simulation.simulate_tick(robots, ball, nitros);
+//    }
+//
+//    if (world.current_tick > 200) {
+//        exit(0);
+//    }
+//
+//    ball.update_and_compare(world.ball);
+////    ball.update(world.ball);
+//    for (const auto &r:world.robots) {
+//        robots[r.id - 1].update_and_compare(r);
+////        robots[r.id - 1].update(r);
+//    }
+//
+//    for (const auto &n:world.nitro_packs) {
+//        nitros[n.id - 1].update(n);
+//    }
 
-    for (int i = 0; i < MICROTICKS_PER_TICK; i++) {
-        ball.move(1.0 / TICKS_PER_SECOND / MICROTICKS_PER_TICK);
 
-//        if abs(ball.position.z) > arena.depth / 2 + ball.radius:
-//        goal_scored()
+
+    clock_t begin = clock();
+    int i = 0;
+    while ((clock() - begin) < 0.02 * CLOCKS_PER_SEC) {
+
+        for (auto &robot:robots) {
+            robot.target_velocity = ball.pos - robot.pos;
+
+
+
+
+
+            break;
+        }
+
+        simulation.simulate_tick(robots, ball, nitros);
+        i++;
+    }
+    min_s = min(min_s, i);
+    max_s = max(max_s, i);
+    all_sim += i;
+
+    cout << i << "  " << min_s << "  " << max_s << "  " << all_sim / (world.current_tick + 1) << endl;
+
+    ball.update(world.ball);
+    for (const auto &r:world.robots) {
+        robots[r.id - 1].update(r);
     }
 
-    double diff = (ball.pos - Vec3D(world.ball.x, world.ball.y, world.ball.z)).length();
-
-    std::cout << world.current_tick << " diff " << diff << std::endl;
-
-    if (diff > 1e-7) {
-        ball.update(world.ball);
+    for (const auto &n:world.nitro_packs) {
+        nitros[n.id - 1].update(n);
     }
+//    cout << "= = = = = = = = = = = = = = = = =" << endl;
 }
 
 

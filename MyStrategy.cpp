@@ -17,11 +17,11 @@ MyStrategy::act(const model::Robot &me, const model::Rules &rules, const model::
     last_tick = game.current_tick;
 
     // TODO: apply best moves.
-//    if(me.id==1) {
+    if (me.id == 1) {
         action.target_velocity_x = game.ball.x - me.x;
         action.target_velocity_y = game.ball.y - me.y;
         action.target_velocity_z = game.ball.z - me.z;
-//    }
+    }
 }
 
 void MyStrategy::init(const model::Rules &rules, const model::Game &world) {
@@ -42,14 +42,18 @@ void MyStrategy::move(const model::Game &world) {
 //
 //    if (world.current_tick) {
 //
-//        for (int i = 0; i < 3; i++) {
+//        for (int i = 0; i < 1; i++) {
 //            robots[i].target_velocity = ball.pos - robots[i].pos;
 //        }
 //
+////        if(world.current_tick==123){
+////            int y=0;
+////        }
+////simulation.simulate_ball(ball, 1);
 //        simulation.simulate_tick(robots, ball, nitros);
 //    }
 //
-//    if (world.current_tick > 200) {
+//    if (world.current_tick > 1000) {
 //        exit(0);
 //    }
 //
@@ -66,6 +70,24 @@ void MyStrategy::move(const model::Game &world) {
 
 
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
     clock_t begin = clock();
     int i = 0;
     while ((clock() - begin) < 0.02 * CLOCKS_PER_SEC) {
@@ -73,13 +95,12 @@ void MyStrategy::move(const model::Game &world) {
         for (auto &robot:robots) {
             robot.target_velocity = ball.pos - robot.pos;
 
-
-
-
-
             break;
         }
-
+//        if (i % 200 == 0) {
+//            ball.update(world.ball);
+//        }
+//        simulation.simulate_ball(ball, 1);
         simulation.simulate_tick(robots, ball, nitros);
         i++;
     }
@@ -97,7 +118,6 @@ void MyStrategy::move(const model::Game &world) {
     for (const auto &n:world.nitro_packs) {
         nitros[n.id - 1].update(n);
     }
-//    cout << "= = = = = = = = = = = = = = = = =" << endl;
 }
 
 

@@ -64,7 +64,7 @@ inline void BallUnit::update_and_compare(const model::Ball &original) {
     Vec3D dv = velocity - Vec3D(original.velocity_x, original.velocity_y, original.velocity_z);
 
     if(dp.length()>1e-10 || dv.length()>1e-10) {
-        std::cout << "ROBOT pos ("
+        std::cout << "BALL pos ("
                   << (dp.x) << ", "
                   << (dp.y) << ", "
                   << (dp.z)

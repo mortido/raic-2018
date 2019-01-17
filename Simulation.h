@@ -193,6 +193,7 @@ inline void Simulation::simulate_tick(vector<RobotUnit> &robots, BallUnit &ball,
 //                    robot.nitro = MAX_NITRO_AMOUNT;
 //                    pack.take();
 //                }
+
 //            }
 //        }
     }

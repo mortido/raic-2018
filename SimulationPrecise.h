@@ -10,8 +10,6 @@ using namespace std;
 class SimulationPrecise {
 public:
     ArenaHelper arena;
-    vector<RobotUnit &> precise;
-    vector<RobotUnit &> not_precise;
 //    int counter = 0;
 
     void collide_ball_with_arena(BallUnit &ball);
@@ -37,193 +35,80 @@ SimulationPrecise::simulate_tick(vector<RobotUnit> &robots, BallUnit &ball, vect
         robot.target_ground_velocity = clamp(robot.target_velocity, ROBOT_MAX_GROUND_SPEED);
     }
 
-    precise.clear();
-    ball.precise_calc = false;
-    BallUnit ball3 = ball;
-    ball3.move(TICK_DT);
-    auto dan3 = arena.dan_to_arena(ball3.pos);
-    if (dan3.first < BALL_RADIUS) { //(dan2.first <= BALL_RADIUS || dan3.first < BALL_RADIUS) {
-        ball.precise_calc = true;
-    } else {
-        double temp = dan3.first - BALL_RADIUS;
-        if (temp <= ball3.velocity * dan3.second * TICK_DT) {
-            ball.precise_calc = true;
-        } else {
-            for (int k = 1; k < robots.size(); k++) {
-                auto delta_position = robots[k].pos - ball.pos;
-                double d = delta_position.length();
-                delta_position /= d;
+    for (int i = 0; i < MICROTICKS_PER_TICK; i++) {
+        //    shuffle(robots)
+        for (auto &robot:robots) {
 
-                double delta_velocity = robots[k].velocity * delta_position + abs(ball.velocity * delta_position)
-                                        + robots[k].radius_change_speed + 3.;
-                if (delta_velocity / 60.0 >= d - robots[k].radius - BALL_RADIUS) {
-                    ball.precise_calc = true;
-                    precise.push_back(robots[k]);
-                }
-            }
-
-            if (!ball.precise_calc) {
-                ball.pos = ball3.pos;
-                ball.velocity = ball3.velocity;
-            }
-        }
-    }
-
-
-    // TODO: //////////////////////////////////////////////////////////////////////////////////////
-
-    for (auto &robot:robots) {
-        if (robot.precise_calc) {
-            continue;
-        }
-        if (robot.touch && robot.touch_normal.y > 0.0) {
-            Vec3D target_velocity_change = robot.target_ground_velocity;
-            double l;
-            if (robot.touch_normal.y == 1.0) {
+            if (robot.touch && robot.touch_normal.y > 0.0) {
+                Vec3D target_velocity_change = robot.target_ground_velocity;
+                double l;
+                if (robot.touch_normal.y == 1.0) {
 //                    target_velocity_change = ;
-                target_velocity_change.y = 0.0;
-                target_velocity_change -= robot.velocity;
-
-                l = target_velocity_change.x * target_velocity_change.x
-                    + target_velocity_change.z * target_velocity_change.z;
-            } else {
-                target_velocity_change = robot.touch_normal;
-                target_velocity_change *= -(robot.touch_normal * robot.target_ground_velocity);
-                target_velocity_change += robot.target_ground_velocity;
-                target_velocity_change -= robot.velocity;
-
-                l = target_velocity_change.sq_length();
-            }
-
-            if (l > 0) {//1e-13) {
-                double max_change = MICROTICK_100_DT * ROBOT_ACCELERATION * robot.touch_normal.y;
-                if (l > max_change * max_change) {
-                    l = sqrt(l);
-                    target_velocity_change *= max_change / l;
-                }
-                robot.velocity += target_velocity_change;
-            }
-        }
-
-        if (robot.use_nitro && robot.nitro > 0) {
-            Vec3D target_velocity_change = robot.target_velocity;
-            target_velocity_change -= robot.velocity;
-
-            double l = target_velocity_change.sq_length();
-            if (l > 0) {//1e-13) {
-                l = sqrt(l);
-                double max_change = fmin(ROBOT_NITRO_ACCELERATION * MICROTICK_100_DT,
-                                         robot.nitro * NITRO_POINT_VELOCITY_CHANGE);
-
-                if (l > max_change) {
-                    target_velocity_change *= max_change / l;
-                    l = max_change;
-                }
-
-                robot.velocity += target_velocity_change;
-                robot.nitro -= l / NITRO_POINT_VELOCITY_CHANGE;
-            }
-        }
-
-        robot.move(MICROTICK_100_DT);
-    }
-
-    for (int k = 1; k < robots.size(); k++) {
-        if (robots[k].precise_calc) {
-            continue;
-        }
-        for (int j = 0; j < k; j++) {
-            if (robots[j].precise_calc) {
-                continue;
-            }
-            collide_robot_with_robot(robots[k], robots[j], MAX_HIT_E_PLUS_1); // TODO: HIT_E_CHANGE
-
-        }
-    }
-
-    for (auto &robot:robots) {
-        if (robot.precise_calc) {
-            continue;
-        }
-        collide_robot_with_arena(robot);
-    }
-
-
-    // TODO: //////////////////////////////////////////////////////////////////////////////////////
-
-
-    if (ball.precise_calc) {
-
-        for (int i = 0; i < MICROTICKS_PER_TICK; i++) {
-            //    shuffle(robots)
-            for (auto &robot:precise) {
-
-                if (robot.touch && robot.touch_normal.y > 0.0) {
-                    Vec3D target_velocity_change = robot.target_ground_velocity;
-                    double l;
-                    if (robot.touch_normal.y == 1.0) {
-//                    target_velocity_change = ;
-                        target_velocity_change.y = 0.0;
-                        target_velocity_change -= robot.velocity;
-
-                        l = target_velocity_change.x * target_velocity_change.x
-                            + target_velocity_change.z * target_velocity_change.z;
-                    } else {
-                        target_velocity_change = robot.touch_normal;
-                        target_velocity_change *= -(robot.touch_normal * robot.target_ground_velocity);
-                        target_velocity_change += robot.target_ground_velocity;
-                        target_velocity_change -= robot.velocity;
-
-                        l = target_velocity_change.sq_length();
-                    }
-
-                    if (l > 0) {//1e-13) {
-                        double max_change = MICROTICK_100_DT * ROBOT_ACCELERATION * robot.touch_normal.y;
-                        if (l > max_change * max_change) {
-                            l = sqrt(l);
-                            target_velocity_change *= max_change / l;
-                        }
-                        robot.velocity += target_velocity_change;
-                    }
-                }
-
-                if (robot.use_nitro && robot.nitro > 0) {
-                    Vec3D target_velocity_change = robot.target_velocity;
+                    target_velocity_change.y = 0.0;
                     target_velocity_change -= robot.velocity;
 
-                    double l = target_velocity_change.sq_length();
-                    if (l > 0) {//1e-13) {
+                    l = target_velocity_change.x * target_velocity_change.x
+                        + target_velocity_change.z * target_velocity_change.z;
+                } else {
+                    target_velocity_change = robot.touch_normal;
+                    target_velocity_change *= -(robot.touch_normal * robot.target_ground_velocity);
+                    target_velocity_change += robot.target_ground_velocity;
+                    target_velocity_change -= robot.velocity;
+
+                    l = target_velocity_change.sq_length();
+                }
+
+                if (l > 0) {//1e-13) {
+                    double max_change = MICROTICK_100_DT * ROBOT_ACCELERATION * robot.touch_normal.y;
+                    if (l > max_change * max_change) {
                         l = sqrt(l);
-                        double max_change = fmin(ROBOT_NITRO_ACCELERATION * MICROTICK_100_DT,
-                                                 robot.nitro * NITRO_POINT_VELOCITY_CHANGE);
-
-                        if (l > max_change) {
-                            target_velocity_change *= max_change / l;
-                            l = max_change;
-                        }
-
-                        robot.velocity += target_velocity_change;
-                        robot.nitro -= l / NITRO_POINT_VELOCITY_CHANGE;
+                        target_velocity_change *= max_change / l;
                     }
-                }
-
-                robot.move(MICROTICK_100_DT);
-            }
-
-            ball.move(MICROTICK_100_DT);
-            for (int k = 1; k < robots.size(); k++) {
-                for (int j = 0; j < k; j++) {
-                    collide_robot_with_robot(robots[k], robots[j], MAX_HIT_E_PLUS_1); // TODO: HIT_E_CHANGE
+                    robot.velocity += target_velocity_change;
                 }
             }
 
-            for (auto &robot:precise) {
-                collide_robot_with_ball(robot, ball, MAX_HIT_E_PLUS_1); // TODO: HIT_E_CHANGE
-                collide_robot_with_arena(robot);
+            if (robot.use_nitro && robot.nitro > 0) {
+                Vec3D target_velocity_change = robot.target_velocity;
+                target_velocity_change -= robot.velocity;
+
+                double l = target_velocity_change.sq_length();
+                if (l > 0) {//1e-13) {
+                    l = sqrt(l);
+                    double max_change = fmin(ROBOT_NITRO_ACCELERATION * MICROTICK_100_DT,
+                                             robot.nitro * NITRO_POINT_VELOCITY_CHANGE);
+
+                    if (l > max_change) {
+                        target_velocity_change *= max_change / l;
+                        l = max_change;
+                    }
+
+                    robot.velocity += target_velocity_change;
+                    robot.nitro -= l / NITRO_POINT_VELOCITY_CHANGE;
+                }
             }
 
-            collide_ball_with_arena(ball);
+//            if (robot.touch && robot.touch_normal.y == 1.0) {
+//                robot.move_no_grav(MICROTICK_100_DT);
+//                robot.move_only_grav(MICROTICK_100_DT);
+//            } else {
+            robot.move(MICROTICK_100_DT);
+//            }
         }
+
+        ball.move(MICROTICK_100_DT);
+        for (int k = 1; k < robots.size(); k++) {
+            for (int j = 0; j < k; j++) {
+                collide_robot_with_robot(robots[k], robots[j], MAX_HIT_E_PLUS_1); // TODO: HIT_E_CHANGE
+            }
+        }
+
+        for (auto &robot:robots) {
+            collide_robot_with_ball(robot, ball, MAX_HIT_E_PLUS_1); // TODO: HIT_E_CHANGE
+            collide_robot_with_arena(robot);
+        }
+
+        collide_ball_with_arena(ball);
     }
 
     for (auto &pack:nitro_paks) {

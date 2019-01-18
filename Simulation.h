@@ -101,6 +101,26 @@ inline void Simulation::simulate_tick(vector<RobotUnit> &robots, BallUnit &ball,
     }
 
     collide_ball_with_arena(ball);
+
+//    for (auto &robot:robots) {
+//        if (robot.nitro == MAX_NITRO_AMOUNT) {
+//            continue;
+//        }
+//
+//        for (auto &pack: nitro_paks) {
+//            if (pack.respawn_ticks == 0 &&
+//                (robot.pos - pack.pos).sq_length() < (robot.radius + NITRO_PACK_RADIUS)
+//                                                     * (robot.radius + NITRO_PACK_RADIUS)) {
+//                robot.nitro = MAX_NITRO_AMOUNT;
+//                pack.take();
+//            }
+//
+//        }
+//    }
+//
+//    for (auto &pack:nitro_paks) {
+//        pack.tick();
+//    }
 }
 
 

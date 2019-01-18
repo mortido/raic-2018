@@ -10,6 +10,7 @@
 #include <vector>
 #include "Simulation.h"
 #include "SimulationPrecise.h"
+#include "Solver.h"
 
 using namespace std;
 
@@ -27,6 +28,7 @@ public:
 
     Simulation simulation;
     SimulationPrecise simulation_precise;
+    Solver solver;
 
     MyStrategy();
 

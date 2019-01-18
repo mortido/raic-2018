@@ -4,6 +4,9 @@ class Node{
 public:
     void select();
 
+    int direction;
+    bool jump;
+    bool nitro;
 
 };
 

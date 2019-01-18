@@ -9,6 +9,7 @@
 #include "Units.h"
 #include <vector>
 #include "Simulation.h"
+#include "SimulationPrecise.h"
 
 using namespace std;
 
@@ -25,6 +26,7 @@ public:
     int max_s = 0;
 
     Simulation simulation;
+    SimulationPrecise simulation_precise;
 
     MyStrategy();
 

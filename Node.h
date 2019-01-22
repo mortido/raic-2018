@@ -12,20 +12,24 @@ using namespace std;
 
 class Node {
 public:
-    Node * parent{nullptr};
+    Node *parent{nullptr};
     map<int, unique_ptr<Node>> children;
     double score{0.0};
     int visits{0};
 
     Node *select(double exploration_param);
-    Node *select_best();
 
-    void apply_move(model::Action &action);
-    void apply_move(RobotUnit &robot);
+    Node *create_children(int action);
+
+    int select_best();
+
+    void reset();
+
+    inline Node(Node *p = nullptr);
 };
 
-inline Node *Node::select_best() {
-    Node *selected = nullptr;
+inline int Node::select_best() {
+    int selected = -1;
     double best_score = -1.0;
     for (auto const&[key, child] : children) {
 //        double s = children[i]->visits; // TODO: aternative.
@@ -33,7 +37,7 @@ inline Node *Node::select_best() {
 
         if (s > best_score) {
             best_score = s;
-            selected = child.get();
+            selected = key;
         }
     }
     return selected;
@@ -54,16 +58,21 @@ inline Node *Node::select(double exploration_param) {
     return selected;
 }
 
-inline void Node::apply_move(model::Action &action) {
-    action.use_nitro = false;
-    action.jump_speed = ROBOT_MAX_JUMP_SPEED;
-    action.target_velocity_x = 0.0;
-    action.target_velocity_y = 0.0;
-    action.target_velocity_z = 0.0;
+inline void Node::reset() {
+    visits = 0;
+    score = 0;
+    children.clear();
 }
 
-inline void Node::apply_move(RobotUnit &robot) {
-    robot.use_nitro = false;
-    robot.radius_change_speed = ROBOT_MAX_JUMP_SPEED;
-    robot.target_velocity = Vec3D::ZERO;
+inline Node *Node::create_children(int action) {
+
+    if (children.find(action) == children.end()) {
+        children[action] = std::make_unique<Node>(this);
+    }
+
+    return children[action].get();
+}
+
+inline Node::Node(Node *p) {
+    parent = p;
 }

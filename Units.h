@@ -25,23 +25,23 @@ public:
 };
 
 inline void MovingUnit::move(double dt) {
-    velocity.clamp(MAX_ENTITY_SPEED);
+    velocity.clamp(CONST_MAX_ENTITY_SPEED);
 
     pos += velocity * dt;
-    double speed_change = GRAVITY * dt;
+    double speed_change = CONST_GRAVITY * dt;
 
     pos.y -= speed_change * dt / 2.0;
     velocity.y -= speed_change;
 }
 
 inline void MovingUnit::move_no_grav(double dt) {
-    velocity.clamp(MAX_ENTITY_SPEED);
+    velocity.clamp(CONST_MAX_ENTITY_SPEED);
     pos += velocity * dt;
 }
 
 inline void MovingUnit::move_only_grav(double dt) {
-    pos.y -= GRAVITY * dt * dt / 2.0;
-    velocity.y -= GRAVITY * dt;
+    pos.y -= CONST_GRAVITY * dt * dt / 2.0;
+    velocity.y -= CONST_GRAVITY * dt;
 }
 
 
@@ -63,7 +63,7 @@ inline void BallUnit::update_and_compare(const model::Ball &original) {
     Vec3D dp = pos - Vec3D(original.x, original.y, original.z);
     Vec3D dv = velocity - Vec3D(original.velocity_x, original.velocity_y, original.velocity_z);
 
-    if(dp.length()>1e-10 || dv.length()*TICK_DT>1e-10) {
+    if(dp.length()>1e-10 || dv.length()*CONST_TICK_DT>1e-10) {
         std::cout << "BALL pos ("
                   << (dp.x) << ", "
                   << (dp.y) << ", "
@@ -112,7 +112,7 @@ inline void RobotUnit::update_and_compare(const model::Robot &original) {
     Vec3D dp = pos - Vec3D(original.x, original.y, original.z);
     Vec3D dv = velocity - Vec3D(original.velocity_x, original.velocity_y, original.velocity_z);
 
-    if(dp.length()>1e-10 || dv.length()*TICK_DT>1e-10) {
+    if(dp.length()>1e-10 || dv.length()*CONST_TICK_DT>1e-10) {
         std::cout << "ROBOT pos ("
                   << (dp.x) << ", "
                   << (dp.y) << ", "
@@ -139,6 +139,8 @@ inline void RobotUnit::update(const model::Robot &original) {
     pos.x = original.x;
     pos.y = original.y;
     pos.z = original.z;
+
+    target_velocity = velocity; // TODO: !!!
 }
 
 // -------------------- NITRO -------------------- //
@@ -161,7 +163,7 @@ inline void NitroPackUnit::tick() {
 }
 
 inline void NitroPackUnit::take() {
-    respawn_ticks = NITRO_PACK_RESPAWN_TICKS;
+    respawn_ticks = CONST_NITRO_PACK_RESPAWN_TICKS;
 }
 
 inline void NitroPackUnit::update(const model::NitroPack &original) {

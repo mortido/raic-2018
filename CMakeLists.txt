@@ -19,7 +19,7 @@ set(BASE_SOURCE_FILES
         csimplesocket/PassiveSocket.cpp
         csimplesocket/SimpleSocket.cpp
         )
-set(MY_SOURCE_FILES Vec3D.cpp ArenaHelper.cpp)
+set(MY_SOURCE_FILES Vec3D.cpp ArenaHelper.cpp Solver.cpp)
 
 set(SOURCE_FILES ${BASE_SOURCE_FILES} ${MY_SOURCE_FILES})
 

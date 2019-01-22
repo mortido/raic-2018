@@ -9,7 +9,7 @@
 #include "Units.h"
 #include <vector>
 #include "Simulation.h"
-#include "SimulationPrecise.h"
+//#include "SimulationPrecise.h"
 #include "Solver.h"
 
 using namespace std;
@@ -18,16 +18,16 @@ class MyStrategy : public Strategy {
 public:
     int last_tick{-1};
 
-    BallUnit ball;
-    vector<NitroPackUnit> nitros;
-    vector<RobotUnit> robots;
-
-    double all_sim{0};
-    int min_s = 9999999;
-    int max_s = 0;
-
-    Simulation simulation;
-    SimulationPrecise simulation_precise;
+//    BallUnit ball;
+//    vector<NitroPackUnit> nitros;
+//    vector<RobotUnit> robots;
+//
+//    double all_sim{0};
+//    int min_s = 9999999;
+//    int max_s = 0;
+//
+//    Simulation simulation;
+//    SimulationPrecise simulation_precise;
     Solver solver;
 
     MyStrategy();

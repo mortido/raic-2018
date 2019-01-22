@@ -59,7 +59,7 @@ SimulationPrecise::simulate_tick(vector<RobotUnit> &robots, BallUnit &ball, vect
                 }
 
                 if (l > 0) {//1e-13) {
-                    double max_change = MICROTICK_100_DT * ROBOT_ACCELERATION * robot.touch_normal.y;
+                    double max_change = CONST_MICROTICK_100_DT * CONST_ROBOT_ACCELERATION * robot.touch_normal.y;
                     if (l > max_change * max_change) {
                         l = sqrt(l);
                         target_velocity_change *= max_change / l;

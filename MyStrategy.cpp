@@ -10,33 +10,36 @@ MyStrategy::act(const model::Robot &me, const model::Rules &rules, const model::
     }
 
 
-    if (abs(game.ball.z) > 42.0) {
+    if (fabs(game.ball.z) > 42.0) {
         // TODO: Handle restart.
-//        return;
+        cout << game.current_tick << " " << game.ball.z << endl;
+        return;
     }
 
     if (last_tick != game.current_tick) {
-        move(game);
+//        move(game);
+        solver.solve(game);
     }
     last_tick = game.current_tick;
 
-    if (me.id == 1) {
-        action.target_velocity_x = game.ball.x - me.x;
-        action.target_velocity_y = game.ball.y - me.y;
-        action.target_velocity_z = game.ball.z - me.z;
-    }
+//    if (me.id == 1) {
+//        action.target_velocity_x = game.ball.x - me.x;
+//        action.target_velocity_y = game.ball.y - me.y;
+//        action.target_velocity_z = game.ball.z - me.z;
+//    }
 
     solver.apply_move(me, action);
 }
 
 void MyStrategy::init(const model::Rules &rules, const model::Game &world) {
-    for (int i = 0; i < world.robots.size(); i++) {
-        robots.emplace_back(RobotUnit());
-    }
-
-    for (int i = 0; i < world.nitro_packs.size(); i++) {
-        nitros.emplace_back(NitroPackUnit());
-    }
+//    for (int i = 0; i < world.robots.size(); i++) {
+//        robots.emplace_back(RobotUnit());
+//    }
+//
+//    for (int i = 0; i < world.nitro_packs.size(); i++) {
+//        nitros.emplace_back(NitroPackUnit());
+//    }
+    solver.init(world);
 }
 
 #include <iostream>
@@ -96,54 +99,54 @@ void MyStrategy::move(const model::Game &world) {
 
 
 
-    clock_t begin = clock();
-    int i = 0;
-    while ((clock() - begin) < 0.02 * CLOCKS_PER_SEC) {
-
-        for (auto &robot:robots) {
-            robot.target_velocity = ball.pos - robot.pos;
-
-            break;
-        }
-//        if (i % 200 == 0) {
-//            ball.update(world.ball);
+//    clock_t begin = clock();
+//    int i = 0;
+//    while ((clock() - begin) < 0.02 * CLOCKS_PER_SEC) {
+//
+//        for (auto &robot:robots) {
+//            robot.target_velocity = ball.pos - robot.pos;
+//
+//            break;
 //        }
-//        simulation.simulate_ball(ball);
-        simulation.simulate_tick(robots, ball, nitros);
-        i++;
-    }
-    min_s = min(min_s, i);
-    max_s = max(max_s, i);
-    all_sim += i;
-
-    cout << i << "  " << min_s << "  " << max_s << "  " << all_sim / (world.current_tick + 1) << endl;
-
-    ball.update(world.ball);
-    for (const auto &r:world.robots) {
-        robots[r.id - 1].update(r);
-    }
-
-    for (const auto &n:world.nitro_packs) {
-        nitros[n.id - 1].update(n);
-    }
-
-
-
-
-
-
-    // TODO: ///////////////////////////////////////////
-
-    ball.update(world.ball);
-    for (const auto &r:world.robots) {
-        robots[r.id - 1].update(r);
-    }
-
-    for (const auto &n:world.nitro_packs) {
-        nitros[n.id - 1].update(n);
-    }
-
-    // TODO: run solver for time limit
+////        if (i % 200 == 0) {
+////            ball.update(world.ball);
+////        }
+////        simulation.simulate_ball(ball);
+//        simulation.simulate_tick(robots, ball, nitros);
+//        i++;
+//    }
+//    min_s = min(min_s, i);
+//    max_s = max(max_s, i);
+//    all_sim += i;
+//
+//    cout << i << "  " << min_s << "  " << max_s << "  " << all_sim / (world.current_tick + 1) << endl;
+//
+//    ball.update(world.ball);
+//    for (const auto &r:world.robots) {
+//        robots[r.id - 1].update(r);
+//    }
+//
+//    for (const auto &n:world.nitro_packs) {
+//        nitros[n.id - 1].update(n);
+//    }
+//
+//
+//
+//
+//
+//
+//    // TODO: ///////////////////////////////////////////
+//
+//    ball.update(world.ball);
+//    for (const auto &r:world.robots) {
+//        robots[r.id - 1].update(r);
+//    }
+//
+//    for (const auto &n:world.nitro_packs) {
+//        nitros[n.id - 1].update(n);
+//    }
+//
+//    // TODO: run solver for time limit
 
 
 

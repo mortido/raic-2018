@@ -33,15 +33,15 @@ public:
     void apply_move(RobotUnit &robot, int action);
 
     void init(const model::Game &world);
+
     void reset();
 
     void solve(const model::Game &world);
 
     void backprop(Node *current, double score);
 
-    void
-    pre_solve(int iter, int presove_for, int action, BallUnit ball, vector<RobotUnit> robots, Node *cur, int fork_at);
-
+    void pre_solve(int iter, int presove_for, int action,
+                   BallUnit ball, vector<RobotUnit> robots, Node *cur, int fork_at);
 
     double exploration_param = sqrt(2.0);
     int fork_at[5] = {40, 20, 50, 30, 10};
@@ -55,10 +55,13 @@ public:
     BallUnit ball;
     vector<NitroPackUnit> nitros;
     vector<RobotUnit> robots;
+    vector<int> temp_solution;
+
+    double ttt = 0.0;
 };
 
 inline void Solver::apply_move(const model::Robot &robot, model::Action &action) {
-    int best = roots[robot.id - 1].select_best();
+    int best = roots[robot.id - 1].get_best_action();
 
 
     action.use_nitro = false;
@@ -94,6 +97,7 @@ inline void Solver::apply_move(RobotUnit &robot, int action) {
 }
 
 inline void Solver::init(const model::Game &world) {
+    temp_solution.reserve(static_cast<unsigned long long int>(max_depth * 2));
     robots_count = static_cast<int>(world.robots.size());
     team_size = robots_count / 2;
 
@@ -142,52 +146,48 @@ inline void Solver::solve(const model::Game &world) {
 
     // These policy should give some raw representation about moves in different directions.
     for (int i = 0; i < robots_count; i++) {
-
-
-
-
-        // TODO: leave only 1 best from prev tick and evaluate it.
-        Node *curr = &roots[i];
-        int action = curr->select_best();
-        int tick = 0;
-
-        if(action>=0) {
-            vector<int> temp;
-            temp.reserve(static_cast<unsigned long long int>(max_depth));
-
-
-            while (action>=0) {
-                curr = curr->children[action].get();
-                action = curr->select_best();
-                temp.push_back(action);
-            }
-            // REPEAT LAST MOVE.
-            temp.push_back(temp[temp.size()-1]);
-
-            apply_move(robots[i], action);
-            simulation.simulate_tick(robots, ball);
-            tick++;
-
-            ball.update(world.ball);
-            for (const auto &r:world.robots) {
-                robots[r.id - 1].update(r);
-            }
-        }
-//        Node * prev = &roots[i];
-//        Node * curr = prev->children[roots[i].select_best()].get();
-
-//        int prev_best = roots[i].select_best();
+//        bool prev_best = roots[i].populate_best_solution(temp_solution);
 
         roots[i].reset();
+//        Node* cur = &roots[i];
+
+//        if (prev_best) {
+//            int goal = 0;
+//            for(int action:temp_solution){
+//                cur = cur->create_children(action);
+//                apply_move(robots[i], action);
+//                simulation.simulate_tick(robots, ball);
+//
+//                if (fabs(ball.pos.z) > 42.0) {
+//                    goal = ball.pos.z > 0 ? 1 : -1;
+//                }
+//            }
+//
+////            if (!goal) {
+////                for (int i = 0; i < max_sim_depth; i++) {
+////                    simulation.simulate_ball(ball);
+////                    if (fabs(ball.pos.z) > 42.0) {
+////                        goal = ball.pos.z > 0 ? 1 : -1;
+////                        break;
+////                    }
+////                }
+////            }
+//
+//            // TODO: EEEEEVAAAAAAAAAL
+//
+//            ball.update(world.ball);
+//            for (const auto &r:world.robots) {
+//                robots[r.id - 1].update(r);
+//            }
+//        }
 
         for (int a:all_actions) {
             pre_solve(0, i, a, ball, robots, &roots[i], fork_at[world.current_tick % 5]);
         }
     }
 
-
-    double t = (double) (clock() - begin) / CLOCKS_PER_SEC;
-    cout << t << endl;
+    ttt += (double) (clock() - begin) / CLOCKS_PER_SEC;
+    cout << ttt / (world.current_tick + 1) << endl;
     int Y = 0;
 
     // TODO: solve all simultaneous.

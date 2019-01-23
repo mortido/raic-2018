@@ -17,20 +17,40 @@ public:
     double score{0.0};
     int visits{0};
 
-    Node *select(double exploration_param);
-
+    Node *select_ucb(double exploration_param);
+    int get_best_action();
+    bool populate_best_solution(vector<int>& solution);
     Node *create_children(int action);
-
-    int select_best();
-
     void reset();
-
-    inline Node(Node *p = nullptr);
+    explicit inline Node(Node *p = nullptr);
 };
 
-inline int Node::select_best() {
-    int selected = -1;
-    double best_score = -1.0;
+
+inline bool Node::populate_best_solution(vector<int>& solution){
+    if(children.empty()){
+        return false;
+    }
+    solution.clear();
+
+    // Skip one.
+    int action = get_best_action();
+    Node *curr = children[action].get();
+
+    while(!curr->children.empty()){
+        action = curr->get_best_action();
+        solution.push_back(action);
+        curr = curr->children[action].get();
+    }
+
+    // Add last action one more time.
+    solution.push_back(action);
+
+    return true;
+}
+
+inline int Node::get_best_action() {
+    int selected{-1};
+    double best_score = -1000000000.0;
     for (auto const&[key, child] : children) {
 //        double s = children[i]->visits; // TODO: aternative.
         double s = child->score / child->visits;
@@ -43,7 +63,7 @@ inline int Node::select_best() {
     return selected;
 }
 
-inline Node *Node::select(double exploration_param) {
+inline Node *Node::select_ucb(double exploration_param) {
     Node *selected = nullptr;
     double best_score = -1.0;
     for (auto const&[key, child] : children) {
@@ -61,6 +81,9 @@ inline Node *Node::select(double exploration_param) {
 inline void Node::reset() {
     visits = 0;
     score = 0;
+//    for (auto const&[key, child] : children) {
+//        child->reset();
+//    }
     children.clear();
 }
 

@@ -14,7 +14,7 @@ public:
 
     void collide_ball_with_arena(BallUnit &ball);
 
-    void collide_robot_with_ball(RobotUnit &robot, BallUnit &ball, double hit_e_plus_1);
+    void collide_robot_with_ball(RobotUnit &robot, int robot_id, BallUnit &ball, double hit_e_plus_1);
 
     void collide_robot_with_robot(RobotUnit &robot_a, RobotUnit &robot_b, double hit_e_plus_1);
 
@@ -26,7 +26,6 @@ public:
 
     void simulate_tick(vector<RobotUnit> &robots, BallUnit &ball);
 
-    void simulate_tick_precise(vector<RobotUnit> &robots, BallUnit &ball, vector<NitroPackUnit> &nitro_paks);
 
 };
 
@@ -36,7 +35,6 @@ inline void Simulation::simulate_tick(vector<RobotUnit> &robots, BallUnit &ball)
         robot.radius = robot.radius_change_speed > 0.0 ? CONST_ROBOT_MAX_RADIUS : CONST_ROBOT_MIN_RADIUS;
         robot.target_ground_velocity = clamp(robot.target_velocity, CONST_ROBOT_MAX_GROUND_SPEED);
     }
-
 
     for (auto &robot:robots) {
         if (robot.touch && robot.touch_normal.y > 0.0) {
@@ -98,9 +96,9 @@ inline void Simulation::simulate_tick(vector<RobotUnit> &robots, BallUnit &ball)
         }
     }
 
-    for (auto &robot:robots) {
-        collide_robot_with_ball(robot, ball, CONST_MAX_HIT_E_PLUS_1);
-        collide_robot_with_arena(robot);
+    for (int i = 0; i < robots.size(); i++) {
+        collide_robot_with_ball(robots[i], i, ball, CONST_MAX_HIT_E_PLUS_1);
+        collide_robot_with_arena(robots[i]);
     }
 
     collide_ball_with_arena(ball);
@@ -126,92 +124,7 @@ inline void Simulation::simulate_tick(vector<RobotUnit> &robots, BallUnit &ball)
 //    }
 }
 
-inline void
-Simulation::simulate_tick_precise(vector<RobotUnit> &robots, BallUnit &ball, vector<NitroPackUnit> &nitro_paks) {
-
-    for (RobotUnit &robot:robots) {
-        robot.radius = robot.radius_change_speed > 0.0 ? CONST_ROBOT_MAX_RADIUS : CONST_ROBOT_MIN_RADIUS;
-        robot.target_ground_velocity = clamp(robot.target_velocity, CONST_ROBOT_MAX_GROUND_SPEED);
-    }
-
-    for (int i = 0; i < CONST_MICROTICKS_PER_TICK; i++) {
-        //    shuffle(robots)
-        for (auto &robot:robots) {
-
-            if (robot.touch && robot.touch_normal.y > 0.0) {
-                Vec3D target_velocity_change = robot.target_ground_velocity;
-                double l;
-                if (robot.touch_normal.y == 1.0) {
-//                    target_velocity_change = ;
-                    target_velocity_change.y = 0.0;
-                    target_velocity_change -= robot.velocity;
-
-                    l = target_velocity_change.x * target_velocity_change.x
-                        + target_velocity_change.z * target_velocity_change.z;
-                } else {
-                    target_velocity_change = robot.touch_normal;
-                    target_velocity_change *= -(robot.touch_normal * robot.target_ground_velocity);
-                    target_velocity_change += robot.target_ground_velocity;
-                    target_velocity_change -= robot.velocity;
-
-                    l = target_velocity_change.sq_length();
-                }
-
-                if (l > 0) {//1e-13) {
-                    double max_change = CONST_MICROTICK_100_DT * CONST_ROBOT_ACCELERATION * robot.touch_normal.y;
-                    if (l > max_change * max_change) {
-                        l = sqrt(l);
-                        target_velocity_change *= max_change / l;
-                    }
-                    robot.velocity += target_velocity_change;
-                }
-            }
-
-            if (robot.use_nitro && robot.nitro > 0) {
-                Vec3D target_velocity_change = robot.target_velocity;
-                target_velocity_change -= robot.velocity;
-
-                double l = target_velocity_change.sq_length();
-                if (l > 0) {//1e-13) {
-                    l = sqrt(l);
-                    double max_change = fmin(CONST_ROBOT_NITRO_ACCELERATION * CONST_MICROTICK_100_DT,
-                                             robot.nitro * CONST_NITRO_POINT_VELOCITY_CHANGE);
-
-                    if (l > max_change) {
-                        target_velocity_change *= max_change / l;
-                        l = max_change;
-                    }
-
-                    robot.velocity += target_velocity_change;
-                    robot.nitro -= l / CONST_NITRO_POINT_VELOCITY_CHANGE;
-                }
-            }
-
-            robot.move(CONST_MICROTICK_100_DT);
-        }
-
-        ball.move(CONST_MICROTICK_100_DT);
-        for (int k = 1; k < robots.size(); k++) {
-            for (int j = 0; j < k; j++) {
-                collide_robot_with_robot(robots[k], robots[j], CONST_MEAN_HIT_E_PLUS_1); // TODO: HIT_E_CHANGE
-            }
-        }
-
-        for (auto &robot:robots) {
-            collide_robot_with_ball(robot, ball, CONST_MEAN_HIT_E_PLUS_1); // TODO: HIT_E_CHANGE
-            collide_robot_with_arena(robot);
-        }
-
-        collide_ball_with_arena(ball);
-    }
-
-    for (auto &pack:nitro_paks) {
-        pack.tick();
-    }
-}
-
-
-inline void Simulation::collide_robot_with_ball(RobotUnit &robot, BallUnit &ball, double hit_e_plus_1) {
+inline void Simulation::collide_robot_with_ball(RobotUnit &robot, int robot_id, BallUnit &ball, double hit_e_plus_1) {
     auto delta_position = ball.pos - robot.pos;
     double sq_distance = delta_position.sq_length();
     if (sq_distance < CONST_ROBOT_AND_BALL_R_2) {
@@ -227,6 +140,10 @@ inline void Simulation::collide_robot_with_ball(RobotUnit &robot, BallUnit &ball
             robot.velocity += delta_position * CONST_K_ROBOT_WITH_BALL;
             ball.velocity -= delta_position * CONST_K_BALL_WITH_ROBOT;
         }
+        robot.hit_ball_last_tick = 1;
+        robot.ball_hits++;
+    } else {
+        robot.hit_ball_last_tick = 0;
     }
 }
 

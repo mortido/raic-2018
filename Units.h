@@ -63,7 +63,7 @@ inline void BallUnit::update_and_compare(const model::Ball &original) {
     Vec3D dp = pos - Vec3D(original.x, original.y, original.z);
     Vec3D dv = velocity - Vec3D(original.velocity_x, original.velocity_y, original.velocity_z);
 
-    if(dp.length()>1e-10 || dv.length()*CONST_TICK_DT>1e-10) {
+    if (dp.length() > 1e-10 || dv.length() * CONST_TICK_DT > 1e-10) {
         std::cout << "BALL pos ("
                   << (dp.x) << ", "
                   << (dp.y) << ", "
@@ -104,7 +104,12 @@ public:
     bool touch;
     Vec3D touch_normal;
 
+    int ball_hits{0};
+    double score{0};
+    int hit_ball_last_tick{0};
+
     void update(const model::Robot &original);
+
     void update_and_compare(const model::Robot &original);
 };
 
@@ -112,7 +117,7 @@ inline void RobotUnit::update_and_compare(const model::Robot &original) {
     Vec3D dp = pos - Vec3D(original.x, original.y, original.z);
     Vec3D dv = velocity - Vec3D(original.velocity_x, original.velocity_y, original.velocity_z);
 
-    if(dp.length()>1e-10 || dv.length()*CONST_TICK_DT>1e-10) {
+    if (dp.length() > 1e-10 || dv.length() * CONST_TICK_DT > 1e-10) {
         std::cout << "ROBOT pos ("
                   << (dp.x) << ", "
                   << (dp.y) << ", "
@@ -141,6 +146,9 @@ inline void RobotUnit::update(const model::Robot &original) {
     pos.z = original.z;
 
     target_velocity = velocity; // TODO: !!!
+
+    ball_hits = 0;
+    score = 0.0;
 }
 
 // -------------------- NITRO -------------------- //

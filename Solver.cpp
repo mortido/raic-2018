@@ -1,66 +1,75 @@
 #include "Solver.h"
 
 void
-Solver::pre_solve(int iter, int presove_for, int action, BallUnit ball, vector<RobotUnit> robots, Node *cur, int fork_at) {
+Solver::pre_solve(int iter, int presove_for, int action, BallUnit ball, vector<RobotUnit> robots, Node *cur,
+                  int fork_at) {
 
     while (true) {
         int goal = 0;
-        cur = cur->create_children(action);
+        cur = cur->create_children(action, NODE_POOL + (POOL_INDEX++));
 
-        apply_move(robots[presove_for], action);
+        for (int i = 0; i < robots_count; i++) {
+            if (i != presove_for) {
+                apply_move(robots[i], best_solutions[i][iter]);
+            }else{
+                apply_move(robots[i], action);
+            }
+        }
+
         simulation.simulate_tick(robots, ball);
 
         if (fabs(ball.pos.z) > 42.0) {
             goal = ball.pos.z > 0 ? 1 : -1;
         }
 
+//        Vec3D
+
+        double player_scores[2]={0.0, 0.0};
+
+        for (int i = 0; i < robots_count; i++) {
+            // TODO: evaluate current positions.
+        }
+
         iter++;
-        if (iter >= max_depth || goal) {
-
-            double score = 0.0;
-
-            if (!goal) {
-                for (int i = 0; i < max_sim_depth; i++) {
-                    simulation.simulate_ball(ball);
-                    if (fabs(ball.pos.z) > 42.0) {
-                        goal = ball.pos.z > 0 ? 1 : -1;
-                        break;
-                    }
-                }
-
-//                if (!goal) {
-//                    double min_d = (robots[presove_for].pos - ball.pos).sq_length();
-//
-//                    if (is_teammate[presove_for] && presove_for % team_size == 0) {
-//                        min_d = min(min_d,
-//                                    robots[presove_for].pos.x * robots[presove_for].pos.x
-//                                    + (robots[presove_for].pos.z - 40) * (robots[presove_for].pos.z - 40));
-//                    }
-//
-//                    score = 0.5 - min_d / 15000.0;
-//                }
-
-
-            } else {
-                // TODO: check case for early goal.
-            }
-
-//            if (goal) {
-            score = is_teammate[presove_for] ? (0.5 + 0.5 * goal) : (0.5 - 0.5 * goal);
-//            }
-
-            backprop(cur, score);
-            break;
-
-        } else if (iter == fork_at){// pre_solve_depth_1){// || iter == pre_solve_depth_2) {
-            for (int a:presolve_actions) {
+        if (iter == fork_at) {
+            for (int a:pre_solve_actions) {
                 pre_solve(iter, presove_for, a, ball, robots, cur, 0);
             }
-            break;
+            return;
+        } else if(iter >= CALC_DEPTH){
+            for (int i = 0; i < BALL_SIM_DEPTH; i++) {
+                simulation.simulate_ball(ball);
+
+                // TODO: evaluate current BALL positions.
+                iter++;
+
+                if (fabs(ball.pos.z) > 42.0) {
+                    goal = ball.pos.z > 0 ? 1 : -1;
+                    break;
+                }
+            }
+
+            for (int i = 0; i < robots_count; i++) {
+                if (i != presove_for) {
+                    backprop(current[i], is_teammate[i] ? score : 1.0 - score);
+                } else {
+                    backprop(cur, is_teammate[i] ? score : 1.0 - score);
+                }
+            }
+            return;
         }
     }
 }
 
-inline void Solver::reset() {
 
+Solver::Solver() : rng(2707) {
+    mcts_actions_selector = std::uniform_int_distribution<int>(0, static_cast<int>(mcts_actions.size() - 1));
+    mcts_fork_selector = std::poisson_distribution<int>(10);
+
+    NODE_POOL = new Node[10000000];
 }
+
+Solver::~Solver() {
+    delete NODE_POOL;
+}
+

@@ -38,6 +38,8 @@ public:
     void init(const model::Rules &rules, const model::Game &world);
 
     void move(const model::Game &world);
+
+    string custom_rendering() override;
 };
 
 #endif

@@ -4,7 +4,7 @@ project(raic_2018)
 set(CMAKE_CXX_STANDARD 17)
 # Add DEBUG directive
 set(CMAKE_CXX_FLAGS_DEBUG "${CMAKE_CXX_FLAGS_DEBUG} -Wunknown-pragmas -DDEBUG")
-
+set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -DLOCAL_RUN")
 #set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -std=c++17 -static \
 #    -fno-optimize-sibling-calls -fno-strict-aliasing -D_LINUX \
 #    -lm -s -O2 -Wall -Wtype-limits -Wno-unknown-pragmas")
